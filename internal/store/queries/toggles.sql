@@ -14,7 +14,7 @@ WHERE uuid = ?;
 
 -- name: GetRecentToggles :many
 SELECT * FROM toggles
-ORDER BY created_at DESC
+ORDER BY id DESC
 LIMIT ?;
 
 -- name: GetTogglesBefore :many
@@ -25,7 +25,7 @@ LIMIT ?;
 
 -- name: GetLatestToggle :one
 SELECT * FROM toggles
-ORDER BY created_at DESC
+ORDER BY id DESC
 LIMIT 1;
 
 -- name: PruneOldToggles :exec

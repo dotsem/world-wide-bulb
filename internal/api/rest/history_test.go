@@ -89,6 +89,47 @@ func TestGetHistory(t *testing.T) {
 		assert.False(t, res2.HasMore)
 	})
 
+	t.Run("paginates by id when created_at disagrees with insert order", func(t *testing.T) {
+		env := setupTestEnv(t)
+		ctx := context.Background()
+
+		for i := range 3 {
+			_, err := env.queries.InsertToggle(ctx, store.InsertToggleParams{
+				Uuid:   fmt.Sprintf("uuid-%d", i),
+				State:  true,
+				IpHash: "hash",
+			})
+			require.NoError(t, err)
+		}
+		// second-resolution timestamps tie or straddle a tick; force the worst case
+		_, err := env.db.ExecContext(ctx, `UPDATE toggles SET created_at = datetime('now', '+1 hour') WHERE id = 1`)
+		require.NoError(t, err)
+
+		var ids []float64
+		url := "/api/v1/history?limit=2"
+		for range 3 {
+			rec := httptest.NewRecorder()
+			env.router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, url, nil))
+			require.Equal(t, http.StatusOK, rec.Code)
+
+			var res struct {
+				Toggles    []map[string]any `json:"toggles"`
+				NextCursor int64            `json:"next_cursor"`
+				HasMore    bool             `json:"has_more"`
+			}
+			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &res))
+			for _, item := range res.Toggles {
+				ids = append(ids, item["id"].(float64))
+			}
+			if !res.HasMore {
+				break
+			}
+			url = "/api/v1/history?limit=2&before=" + strconv.FormatInt(res.NextCursor, 10)
+		}
+
+		assert.Equal(t, []float64{3, 2, 1}, ids)
+	})
+
 	t.Run("returns 500 when database query fails", func(t *testing.T) {
 		env := setupTestEnv(t)
 		_ = env.db.Close()

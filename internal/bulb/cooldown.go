@@ -30,6 +30,7 @@ type Cooldown struct {
 	globalDebounceTime time.Duration
 	rapidStreakWindow  time.Duration
 	rapidPenaltyTime   time.Duration
+	now                func() time.Time
 }
 
 // NewCooldown initializes a new Cooldown manager with the given base duration.
@@ -52,6 +53,7 @@ func NewCooldown(cooldownTime time.Duration) *Cooldown {
 		globalDebounceTime: globalDebounce,
 		rapidStreakWindow:  rapidWindow,
 		rapidPenaltyTime:   rapidPenalty,
+		now:                time.Now,
 	}
 }
 
@@ -85,7 +87,7 @@ func (c *Cooldown) CheckCanToggle(ipHash string) (time.Duration, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	now := time.Now()
+	now := c.now()
 
 	// user cooldown
 	if rec, exists := c.actors[ipHash]; exists {
@@ -124,22 +126,13 @@ func (c *Cooldown) CanToggle(ipHash string) bool {
 	return err == nil
 }
 
-// CheckAndRecord atomically checks if an actor can toggle and records the timestamp.
-func (c *Cooldown) CheckAndRecord(ipHash string) bool {
-	if _, err := c.CheckCanToggle(ipHash); err != nil {
-		return false
-	}
-	c.Record(ipHash)
-	return true
-}
-
 // Record registers a successful toggle for the actor, updating rapid streaks and velocity limits.
 // Returns the cooldown duration applied for the next attempt.
 func (c *Cooldown) Record(ipHash string) time.Duration {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	now := time.Now()
+	now := c.now()
 	c.lastGlobalToggle = now
 
 	rec, exists := c.actors[ipHash]

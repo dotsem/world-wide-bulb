@@ -13,6 +13,8 @@ import (
 const (
 	maxTrackedClients   = 5000
 	clientInactivityTTL = 10 * time.Minute
+	// why: refill float math can land a hair under 1.0 after waiting exactly the advertised retry-after
+	tokenEpsilon = 1e-9
 )
 
 type clientBucket struct {
@@ -26,6 +28,7 @@ type IPRateLimiter struct {
 	clients  map[string]*clientBucket
 	rate     float64 // tokens per second
 	capacity float64 // burst capacity
+	now      func() time.Time
 }
 
 // NewIPRateLimiter creates an in-memory token bucket rate limiter.
@@ -35,6 +38,7 @@ func NewIPRateLimiter(ratePerMinute int, burst int) *IPRateLimiter {
 		clients:  make(map[string]*clientBucket),
 		rate:     float64(ratePerMinute) / 60.0,
 		capacity: float64(burst),
+		now:      time.Now,
 	}
 }
 
@@ -53,7 +57,7 @@ func (lim *IPRateLimiter) Allow(ip string) (bool, time.Duration) {
 	lim.mu.Lock()
 	defer lim.mu.Unlock()
 
-	now := time.Now()
+	now := lim.now()
 	bucket, exists := lim.clients[ip]
 	if !exists {
 		lim.cleanupExpiredLocked(now)
@@ -68,9 +72,9 @@ func (lim *IPRateLimiter) Allow(ip string) (bool, time.Duration) {
 	bucket.tokens = math.Min(lim.capacity, bucket.tokens+(elapsed*lim.rate))
 	bucket.lastRefill = now
 
-	if bucket.tokens < 1.0 {
+	if bucket.tokens < 1.0-tokenEpsilon {
 		missing := 1.0 - bucket.tokens
-		retryAfter := time.Duration((missing / lim.rate) * float64(time.Second))
+		retryAfter := time.Duration(math.Ceil(missing / lim.rate * float64(time.Second)))
 		return false, retryAfter
 	}
 

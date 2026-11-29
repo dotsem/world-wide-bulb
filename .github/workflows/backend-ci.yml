@@ -29,6 +29,11 @@ jobs:
     with:
       # codecov reports instead: it owns the badge and ignores the generated sqlc files (codecov.yml)
       coverage-report: false
+    permissions: 
+      contents: read
+      actions: read 
+      pull-requests: write
+      statuses: write
 
   codecov:
     name: Upload coverage to Codecov

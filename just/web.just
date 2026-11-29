@@ -27,6 +27,9 @@ test:
 test-unit:
     cd web && pnpm test:unit
 
+test-unit-coverage:
+    cd web && pnpm test:coverage
+
 test-e2e:
     cd web && pnpm test:e2e
 

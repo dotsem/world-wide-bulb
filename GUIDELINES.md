@@ -154,6 +154,7 @@ Before writing any code, stop at the first rung that holds:
 | `just web check` | Run Svelte type-checking |
 | `just web test` | Run Web tests |
 | `just web test-unit` | — |
+| `just web test-unit-coverage` | — |
 | `just web test-e2e` | — |
 | `just web playwright-install` | Install Playwright browsers and dependencies |
 | `just web build` | Build Svelte static assets |

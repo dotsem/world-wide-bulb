@@ -1,0 +1,30 @@
+# .github/workflows/semgrep.yml
+name: Semgrep
+
+on:
+    push:
+        branches: [main]
+        paths-ignore: &paths
+            - "**.md"
+    pull_request:
+        branches: [main]
+        paths-ignore: *paths
+    schedule:
+        - cron: "0 4 * * 4" # weekly Thursday at 04:00 UTC
+    workflow_dispatch:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+    semgrep:
+        uses: dotactions/security/.github/workflows/semgrep.yml@2e38cca25699f48d616fd4b6105bb5c658ca8651 # v0.3.1
+        permissions:
+            contents: read
+            pull-requests: write
+            issues: write
+        with:
+            config: p/default p/golang p/typescript p/trailofbits
+            fail-on-findings: false
+            manage-issue: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}

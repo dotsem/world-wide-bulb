@@ -30,6 +30,7 @@ type Cooldown struct {
 	globalDebounceTime time.Duration
 	rapidStreakWindow  time.Duration
 	rapidPenaltyTime   time.Duration
+	now                func() time.Time
 }
 
 // NewCooldown initializes a new Cooldown manager with the given base duration.
@@ -52,6 +53,7 @@ func NewCooldown(cooldownTime time.Duration) *Cooldown {
 		globalDebounceTime: globalDebounce,
 		rapidStreakWindow:  rapidWindow,
 		rapidPenaltyTime:   rapidPenalty,
+		now:                time.Now,
 	}
 }
 
@@ -85,7 +87,7 @@ func (c *Cooldown) CheckCanToggle(ipHash string) (time.Duration, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	now := time.Now()
+	now := c.now()
 
 	// user cooldown
 	if rec, exists := c.actors[ipHash]; exists {
@@ -139,7 +141,7 @@ func (c *Cooldown) Record(ipHash string) time.Duration {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	now := time.Now()
+	now := c.now()
 	c.lastGlobalToggle = now
 
 	rec, exists := c.actors[ipHash]

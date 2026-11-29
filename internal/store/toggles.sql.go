@@ -12,7 +12,7 @@ import (
 
 const getLatestToggle = `-- name: GetLatestToggle :one
 SELECT id, state, reason, created_at, ip_hash, uuid FROM toggles
-ORDER BY created_at DESC
+ORDER BY id DESC
 LIMIT 1
 `
 
@@ -32,54 +32,12 @@ func (q *Queries) GetLatestToggle(ctx context.Context) (Toggle, error) {
 
 const getRecentToggles = `-- name: GetRecentToggles :many
 SELECT id, state, reason, created_at, ip_hash, uuid FROM toggles
-ORDER BY created_at DESC
+ORDER BY id DESC
 LIMIT ?
 `
 
 func (q *Queries) GetRecentToggles(ctx context.Context, limit int64) ([]Toggle, error) {
 	rows, err := q.db.QueryContext(ctx, getRecentToggles, limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Toggle
-	for rows.Next() {
-		var i Toggle
-		if err := rows.Scan(
-			&i.ID,
-			&i.State,
-			&i.Reason,
-			&i.CreatedAt,
-			&i.IpHash,
-			&i.Uuid,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const getTogglesBefore = `-- name: GetTogglesBefore :many
-SELECT id, state, reason, created_at, ip_hash, uuid FROM toggles
-WHERE id < ?
-ORDER BY id DESC
-LIMIT ?
-`
-
-type GetTogglesBeforeParams struct {
-	ID    int64 `json:"id"`
-	Limit int64 `json:"limit"`
-}
-
-func (q *Queries) GetTogglesBefore(ctx context.Context, arg GetTogglesBeforeParams) ([]Toggle, error) {
-	rows, err := q.db.QueryContext(ctx, getTogglesBefore, arg.ID, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
@@ -125,6 +83,48 @@ func (q *Queries) GetToggleByUUID(ctx context.Context, uuid string) (Toggle, err
 		&i.Uuid,
 	)
 	return i, err
+}
+
+const getTogglesBefore = `-- name: GetTogglesBefore :many
+SELECT id, state, reason, created_at, ip_hash, uuid FROM toggles
+WHERE id < ?
+ORDER BY id DESC
+LIMIT ?
+`
+
+type GetTogglesBeforeParams struct {
+	ID    int64 `json:"id"`
+	Limit int64 `json:"limit"`
+}
+
+func (q *Queries) GetTogglesBefore(ctx context.Context, arg GetTogglesBeforeParams) ([]Toggle, error) {
+	rows, err := q.db.QueryContext(ctx, getTogglesBefore, arg.ID, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Toggle
+	for rows.Next() {
+		var i Toggle
+		if err := rows.Scan(
+			&i.ID,
+			&i.State,
+			&i.Reason,
+			&i.CreatedAt,
+			&i.IpHash,
+			&i.Uuid,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const insertToggle = `-- name: InsertToggle :one

@@ -126,15 +126,6 @@ func (c *Cooldown) CanToggle(ipHash string) bool {
 	return err == nil
 }
 
-// CheckAndRecord atomically checks if an actor can toggle and records the timestamp.
-func (c *Cooldown) CheckAndRecord(ipHash string) bool {
-	if _, err := c.CheckCanToggle(ipHash); err != nil {
-		return false
-	}
-	c.Record(ipHash)
-	return true
-}
-
 // Record registers a successful toggle for the actor, updating rapid streaks and velocity limits.
 // Returns the cooldown duration applied for the next attempt.
 func (c *Cooldown) Record(ipHash string) time.Duration {

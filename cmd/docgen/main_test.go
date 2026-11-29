@@ -63,6 +63,23 @@ undoc:
 		assert.Equal(t, "—", mod.recipes[1].doc)
 	})
 
+	t.Run("keeps doc comment across recipe attributes", func(t *testing.T) {
+		content := `
+# Lint all code
+[parallel]
+[group('ci')]
+lint: go::lint web::lint
+`
+		tmpFile := filepath.Join(t.TempDir(), "justfile")
+		require.NoError(t, os.WriteFile(tmpFile, []byte(content), 0o600))
+
+		mod, _, err := parseJustfile(tmpFile, "", "Root")
+		require.NoError(t, err)
+		require.Len(t, mod.recipes, 1)
+		assert.Equal(t, "lint", mod.recipes[0].name)
+		assert.Equal(t, "Lint all code", mod.recipes[0].doc)
+	})
+
 	t.Run("extracts submodule definitions", func(t *testing.T) {
 		content := `
 mod go

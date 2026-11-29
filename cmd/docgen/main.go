@@ -197,6 +197,10 @@ func parseJustfile(filePath, modName, title string) (module, []submodRef, error)
 			continue
 		}
 
+		if strings.HasPrefix(trimmed, "[") {
+			continue
+		}
+
 		if strings.Contains(trimmed, ":=") {
 			docComment = nil
 			continue

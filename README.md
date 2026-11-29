@@ -17,7 +17,6 @@ Everything compiles into a **single standalone binary**. This makes it easy to h
 [![Frontend CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/frontend-ci.yml)
 [![Build Single Binary CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/build-bin-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/build-bin-ci.yml)
 [![Documentation CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/docs-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/docs-ci.yml)
-[![Codecov](https://codecov.io/gh/dotsem/world-wide-bulb/branch/main/graph/badge.svg)](https://codecov.io/gh/dotsem/world-wide-bulb)
 
 
 ## Technical Architecture

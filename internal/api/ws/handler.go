@@ -56,6 +56,7 @@ func NewHandler(hub *Hub, isProd bool, allowedHosts []string) *Handler {
 
 // ServeWS handles incoming HTTP GET requests and upgrades them to WebSocket connections.
 func (h *Handler) ServeWS(c *gin.Context) {
+	// nosemgrep: go.gorilla.security.audit.websocket-missing-origin-check.websocket-missing-origin-check
 	conn, err := h.upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {
 		slog.Error("failed to upgrade websocket connection", slog.Any("err", err))

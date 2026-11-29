@@ -1,0 +1,4 @@
+:include .gitignore
+
+# runnable api examples; urls come from the runner's own env
+examples/

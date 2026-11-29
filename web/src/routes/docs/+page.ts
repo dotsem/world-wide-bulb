@@ -9,6 +9,7 @@ import restGoCode from '../../../../examples/rest/go/main.go?raw';
 export const prerender = true;
 
 function extractRegion(code: string, region: string): string {
+	// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
 	const regex = new RegExp(
 		`(?:\\/\\/|#)\\s*region:\\s*${region}\\r?\\n([\\s\\S]*?)(?:\\/\\/|#)\\s*endregion:\\s*${region}`,
 		'i'

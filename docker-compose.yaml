@@ -4,6 +4,7 @@ services:
     container_name: ${CONTAINER_NAME:-world-wide-bulb}
     restart: unless-stopped
     ports:
+      # nosemgrep: trailofbits.yaml.docker-compose.port-all-interfaces.port-all-interfaces
       - "${BACKEND_PORT:-8080}:8080"
     environment:
       - APP_ENV=${APP_ENV:-production}

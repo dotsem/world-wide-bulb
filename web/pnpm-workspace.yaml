@@ -3,3 +3,4 @@ onlyBuiltDependencies:
 overrides:
   cookie@<0.7.0: ^0.7.0
 minimumReleaseAge: 10080
+engineStrict: true

@@ -30,6 +30,15 @@ export default defineConfig(({ mode }) => {
 				})
 			})
 		],
+		test: {
+			include: ['src/**/*.{test,spec}.{js,ts}'],
+			coverage: {
+				provider: 'v8',
+				reporter: ['text', 'lcov'],
+				include: ['src/lib/**/*.ts'],
+				exclude: ['**/*.e2e.ts', '**/*.d.ts', 'src/lib/types/**']
+			}
+		},
 		server: { port: env.FRONTEND_PORT ? Number(env.FRONTEND_PORT) : 5001 }
 	};
 });

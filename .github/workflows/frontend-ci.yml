@@ -82,6 +82,11 @@ jobs:
   unit-tests:
     name: Vitest unit tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      statuses: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,7 +101,36 @@ jobs:
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
 
       - name: Run vitest unit tests
-        run: just web test-unit
+        run: just web test-unit-coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-frontend
+          path: web/coverage/lcov.info
+
+      - name: Report coverage
+        id: coverage
+        uses: getsentry/coverage-action@b3db4e382bd9859c913a96093a3d369b67f59177 # 0.4.4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          files: web/coverage/lcov.info
+          disable-search: "true"
+          coverage-format: lcov
+          flags: frontend
+          comment-key: frontend
+          status-key: frontend
+          title: Frontend coverage
+          post-pr-comment: "true"
+          enable-tests: "false"
+          informational-project: "true"
+          informational-patch: "true"
+
+      - name: Summary
+        if: failure()
+        run: |
+          echo "Frontend unit tests failed. Review the logs above to see errors."
 
   e2e-tests:
     name: Playwright e2e tests

@@ -27,31 +27,9 @@ jobs:
   go:
     uses: dotactions/go/.github/workflows/ci.yml@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
     with:
-      # codecov reports instead: it owns the badge and ignores the generated sqlc files (codecov.yml)
-      coverage-report: false
+      coverage-report: true
     permissions: 
       contents: read
       actions: read 
       pull-requests: write
       statuses: write
-
-  codecov:
-    name: Upload coverage to Codecov
-    needs: go
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: go-coverage
-
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          file: ./coverage.out
-          flags: backend
-          fail_ci_if_error: false
-          token: ${{ secrets.CODECOV_TOKEN }}

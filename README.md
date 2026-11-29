@@ -17,7 +17,6 @@ Everything compiles into a **single standalone binary**. This makes it easy to h
 [![Frontend CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/frontend-ci.yml)
 [![Build Single Binary CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/build-bin-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/build-bin-ci.yml)
 [![Documentation CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/docs-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/docs-ci.yml)
-[![Codecov](https://codecov.io/gh/dotsem/world-wide-bulb/branch/main/graph/badge.svg)](https://codecov.io/gh/dotsem/world-wide-bulb)
 
 
 ## Technical Architecture
@@ -152,6 +151,7 @@ By default anything that can send a `POST /api/v1/toggle` can flip the bulb, inc
 | `just web check` | Run Svelte type-checking |
 | `just web test` | Run Web tests |
 | `just web test-unit` | — |
+| `just web test-unit-coverage` | — |
 | `just web test-e2e` | — |
 | `just web playwright-install` | Install Playwright browsers and dependencies |
 | `just web build` | Build Svelte static assets |

@@ -1,4 +1,3 @@
-set working-directory := '..'
 
 # Format Go code
 fmt:

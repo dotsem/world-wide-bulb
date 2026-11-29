@@ -16,14 +16,12 @@ on:
     branches: ["main"]
     paths:
       - "web/**"
-      - "just/web.just"
       - ".github/workflows/frontend-ci.yml"
       - "!**.md"
   pull_request:
     branches: ["**"]
     paths:
       - "web/**"
-      - "just/web.just"
       - ".github/workflows/frontend-ci.yml"
       - "!**.md"
 

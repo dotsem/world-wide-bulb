@@ -25,7 +25,7 @@ type module struct {
 }
 
 var (
-	modRegex    = regexp.MustCompile(`^mod\s+([a-zA-Z0-9_-]+)\s+['"]([^'"]+)['"]`)
+	modRegex    = regexp.MustCompile(`^mod\s+([a-zA-Z0-9_-]+)(?:\s+['"]([^'"]+)['"])?`)
 	recipeRegex = regexp.MustCompile(`^([a-zA-Z0-9_-]+)(?:\s+[^:]*?)?:(?:\s+.*)?$`)
 )
 
@@ -113,7 +113,7 @@ func parseRootAndModules(rootPath string) ([]module, error) {
 	modules := []module{rootModule}
 
 	for _, sub := range submods {
-		subPath := filepath.Join(rootDir, sub.path)
+		subPath := resolveModPath(rootDir, sub)
 		var title string
 		switch sub.name {
 		case "go":
@@ -132,6 +132,26 @@ func parseRootAndModules(rootPath string) ([]module, error) {
 	}
 
 	return modules, nil
+}
+
+// resolveModPath mirrors just's lookup order for a bare `mod name`.
+func resolveModPath(rootDir string, sub submodRef) string {
+	if sub.path != "" {
+		return filepath.Join(rootDir, sub.path)
+	}
+	candidates := []string{
+		sub.name + ".just",
+		filepath.Join(sub.name, "mod.just"),
+		filepath.Join(sub.name, "justfile"),
+		filepath.Join(sub.name, ".justfile"),
+	}
+	for _, candidate := range candidates {
+		path := filepath.Join(rootDir, candidate)
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+	return filepath.Join(rootDir, candidates[0])
 }
 
 type submodRef struct {

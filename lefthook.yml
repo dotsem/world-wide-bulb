@@ -40,6 +40,6 @@ pre-commit:
     - name: docs
       tags:
         - docs
-      glob: "{justfile,just/*.just,cmd/docgen/*.go}"
+      glob: "{justfile,go.just,web/justfile,cmd/docgen/*.go}"
       run: just docgen
       stage_fixed: true

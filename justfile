@@ -2,8 +2,8 @@ set dotenv-load := true
 
 db_path := env_var_or_default('DB_PATH', 'bulb.db')
 
-mod go 'just/go.just'
-mod web 'just/web.just'
+mod go
+mod web
 
 # List available recipes
 default:

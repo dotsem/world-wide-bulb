@@ -65,8 +65,8 @@ undoc:
 
 	t.Run("extracts submodule definitions", func(t *testing.T) {
 		content := `
-mod go 'just/go.just'
-mod web "just/web.just"
+mod go
+mod web "web/justfile"
 
 # Top-level recipe
 test:
@@ -78,8 +78,8 @@ test:
 		_, submods, err := parseJustfile(tmpFile, "", "Root")
 		require.NoError(t, err)
 		require.Len(t, submods, 2)
-		assert.Equal(t, submodRef{name: "go", path: "just/go.just"}, submods[0])
-		assert.Equal(t, submodRef{name: "web", path: "just/web.just"}, submods[1])
+		assert.Equal(t, submodRef{name: "go", path: ""}, submods[0])
+		assert.Equal(t, submodRef{name: "web", path: "web/justfile"}, submods[1])
 	})
 
 	t.Run("returns error on non-existent file", func(t *testing.T) {
@@ -109,6 +109,31 @@ func TestParseRootAndModules(t *testing.T) {
 		assert.Equal(t, "Root Commands", modules[0].title)
 		assert.Equal(t, "Backend (`just go <cmd>`)", modules[1].title)
 		assert.Equal(t, "Tools (`just tools <cmd>`)", modules[2].title)
+	})
+
+	t.Run("resolves bare mod declarations like just does", func(t *testing.T) {
+		dir := t.TempDir()
+		require.NoError(t, os.MkdirAll(filepath.Join(dir, "web"), 0o750))
+
+		rootFile := filepath.Join(dir, "justfile")
+		require.NoError(t, os.WriteFile(rootFile, []byte("mod go\nmod web\n"), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "go.just"), []byte("# Go test\ntest:\n  go test"), 0o600))
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "web", "justfile"), []byte("# Web lint\nlint:\n  pnpm lint"), 0o600))
+
+		modules, err := parseRootAndModules(rootFile)
+		require.NoError(t, err)
+		require.Len(t, modules, 3)
+		assert.Equal(t, "Go test", modules[1].recipes[0].doc)
+		assert.Equal(t, "Web lint", modules[2].recipes[0].doc)
+	})
+
+	t.Run("returns error when bare submodule has no file", func(t *testing.T) {
+		dir := t.TempDir()
+		rootFile := filepath.Join(dir, "justfile")
+		require.NoError(t, os.WriteFile(rootFile, []byte("mod missing\n"), 0o600))
+
+		_, err := parseRootAndModules(rootFile)
+		assert.Error(t, err)
 	})
 
 	t.Run("returns error when submodule file is missing", func(t *testing.T) {

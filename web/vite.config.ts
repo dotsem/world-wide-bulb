@@ -35,7 +35,8 @@ export default defineConfig(({ mode }) => {
 			coverage: {
 				provider: 'v8',
 				reporter: ['text', 'lcov'],
-				include: ['src/**/*.{ts,svelte}']
+				include: ['src/lib/**/*.ts'],
+				exclude: ['**/*.e2e.ts', '**/*.d.ts', 'src/lib/types/**']
 			}
 		},
 		server: { port: env.FRONTEND_PORT ? Number(env.FRONTEND_PORT) : 5001 }

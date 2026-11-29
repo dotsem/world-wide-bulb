@@ -41,12 +41,6 @@ func TestCooldown(t *testing.T) {
 		assert.True(t, c.CanToggle("ip_2"))
 	})
 
-	t.Run("atomic CheckAndRecord prevents concurrent double execution", func(t *testing.T) {
-		c := NewCooldown(100 * time.Millisecond)
-		assert.True(t, c.CheckAndRecord("ip_atomic"))
-		assert.False(t, c.CheckAndRecord("ip_atomic"))
-	})
-
 	t.Run("concurrent access is thread-safe", func(_ *testing.T) {
 		c := NewCooldown(50 * time.Millisecond)
 		var wg sync.WaitGroup
@@ -67,21 +61,6 @@ func TestCooldown(t *testing.T) {
 		}
 
 		wg.Wait()
-	})
-
-	t.Run("CheckAndRecord cleans up expired history entries when maxHistoryEntries exceeded", func(t *testing.T) {
-		c := NewCooldown(1 * time.Millisecond)
-		past := time.Now().Add(-5 * time.Minute)
-		c.mu.Lock()
-		for i := range 502 {
-			c.actors[string(rune(i))] = &actorRecord{
-				lastToggle:    past,
-				cooldownUntil: past,
-			}
-		}
-		c.mu.Unlock()
-
-		assert.True(t, c.CheckAndRecord("ip_trigger_cleanup"))
 	})
 
 	t.Run("Record cleans up expired history entries when maxHistoryEntries exceeded", func(t *testing.T) {

@@ -121,7 +121,6 @@ Before writing any code, stop at the first rung that holds:
 | `just fmt` | Format all code (Go + Web) |
 | `just fmt-check` | Check formatting for all code (Go + Web) |
 | `just lint` | Lint all code (Go + Web) |
-| `just audit` | Audit frontend dependencies |
 | `just test` | Run all test suites (Go + Web) |
 | `just build` | Build complete single binary with embedded frontend |
 | `just build-prod` | Build static Linux amd64 binary for containers/production |
@@ -138,7 +137,6 @@ Before writing any code, stop at the first rung that holds:
 | `just go fmt-check` | Check Go formatting |
 | `just go lint` | Lint Go code |
 | `just go test` | Run Go tests |
-| `just go test-ci` | Run Go tests for CI with gotestsum and coverage |
 | `just go test-examples` | Run Go tests only for the code examples |
 | `just go coverage` | Run Go tests with coverage report (excluding generated sqlc files) |
 | `just go dev` | Run Go development server |
@@ -151,11 +149,12 @@ Before writing any code, stop at the first rung that holds:
 | `just web fmt` | Format Web code |
 | `just web fmt-check` | Check Web formatting |
 | `just web lint` | Lint Web code |
+| `just web lint-fix` | Lint Web code and apply automatic fixes |
 | `just web check` | Run Svelte type-checking |
 | `just web test` | Run Web tests |
-| `just web test-unit` | — |
-| `just web test-unit-coverage` | — |
-| `just web test-e2e` | — |
+| `just web test-unit` | Run Web unit tests |
+| `just web test-unit-coverage` | Run Web unit tests with coverage report |
+| `just web test-e2e` | Run Web end-to-end tests |
 | `just web playwright-install` | Install Playwright browsers and dependencies |
 | `just web build` | Build Svelte static assets |
 | `just web audit` | Audit frontend dependencies |

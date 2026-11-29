@@ -2,53 +2,41 @@ set dotenv-load := true
 
 db_path := env_var_or_default('DB_PATH', 'bulb.db')
 
-mod go 'just/go.just'
-mod web 'just/web.just'
+mod go
+mod web
 
 # List available recipes
 default:
     @just --list
 
 # Install web dependencies and git hooks
-install:
-    just web install
+install: web::install
     lefthook install
 
+alias audit := web::audit
+
 # Format all code (Go + Web)
-fmt:
-    just go fmt
-    just web fmt
+fmt: go::fmt web::fmt
 
 # Check formatting for all code (Go + Web)
-fmt-check:
-    just go fmt-check
-    just web fmt-check
+[parallel]
+fmt-check: go::fmt-check web::fmt-check
 
 # Lint all code (Go + Web)
-lint:
-    just go lint
-    just web lint
-
-# Audit frontend dependencies
-audit:
-    just web audit
-
+[parallel]
+lint: go::lint web::lint
 
 # Run all test suites (Go + Web)
-test:
-    just go test
-    just web test
+test: go::test web::test
 
 # Build complete single binary with embedded frontend
-build:
-    just web build
+build: web::build
     mkdir -p bin
     go build -ldflags="-s -w" -o bin/wwb ./cmd/wwb
 
 # Build static Linux amd64 binary for containers/production
 build-prod:
     CGO_ENABLED=0 GOOS=linux GOARCH=amd64 just build
-
 
 # Generate OpenAPI / Swagger docs
 swagger:
@@ -62,10 +50,7 @@ docgen *args='':
 check-docs:
     go run ./cmd/docgen -check
 
-
 # Clean build artifacts and local sqlite databases
 clean:
     rm -rf {{db_path}} {{db_path}}-wal {{db_path}}-shm
     find web/build -mindepth 1 ! -name '.gitkeep' -delete
-
-

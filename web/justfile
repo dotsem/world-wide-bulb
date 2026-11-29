@@ -1,0 +1,55 @@
+# Install web dependencies
+install:
+    pnpm install
+
+# Format Web code
+fmt:
+    pnpm format
+
+# Check Web formatting
+fmt-check:
+    pnpm format:check
+
+# Lint Web code
+lint:
+    pnpm lint
+
+# Lint Web code and apply automatic fixes
+lint-fix:
+    pnpm lint --fix
+
+# Run Svelte type-checking
+check:
+    pnpm check
+
+# Run Web tests
+test:
+    pnpm test
+
+# Run Web unit tests
+test-unit:
+    pnpm test:unit
+
+# Run Web unit tests with coverage report
+test-unit-coverage:
+    pnpm test:coverage
+
+# Run Web end-to-end tests
+test-e2e:
+    pnpm test:e2e
+
+# Install Playwright browsers and dependencies
+playwright-install:
+    pnpm exec playwright install --with-deps chromium
+
+# Build Svelte static assets
+build:
+    pnpm build
+
+# Audit frontend dependencies
+audit:
+    pnpm audit --audit-level high
+
+# Run frontend development server
+dev:
+    pnpm dev

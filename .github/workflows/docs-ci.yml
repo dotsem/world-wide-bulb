@@ -12,7 +12,8 @@ on:
     branches: ["main"]
     paths:
       - "justfile"
-      - "just/**"
+      - "go.just"
+      - "web/justfile"
       - "cmd/docgen/**"
       - "README.md"
       - "GUIDELINES.md"
@@ -21,7 +22,8 @@ on:
     branches: ["**"]
     paths:
       - "justfile"
-      - "just/**"
+      - "go.just"
+      - "web/justfile"
       - "cmd/docgen/**"
       - "README.md"
       - "GUIDELINES.md"

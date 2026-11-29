@@ -1,4 +1,7 @@
 :include .gitignore
 
+# a custom ignore file drops semgrep's built-in test exclusions
+*_test.go
+
 # runnable api examples; urls come from the runner's own env
 examples/

@@ -1,38 +1,18 @@
-
 # Format Go code
 fmt:
-    gofmt -l -w -s .
+    golangci-lint fmt
 
 # Check Go formatting
 fmt-check:
-    #!/usr/bin/env bash
-    set -eo pipefail
-    UNFORMATTED=$(gofmt -s -l .)
-    if [ -n "$UNFORMATTED" ]; then
-        echo "The following Go files are not formatted:"
-        echo "$UNFORMATTED"
-        exit 1
-    fi
+    golangci-lint fmt --diff
 
 # Lint Go code
 lint:
-    golangci-lint run --config=.golangci.yml
+    golangci-lint run
 
 # Run Go tests
 test:
     go test ./...
-
-# Run Go tests for CI with gotestsum and coverage
-test-ci:
-    #!/usr/bin/env bash
-    set -uo pipefail
-    gotestsum --format pkgname-and-test-fails --junitfile unit-tests.xml -- -race ./... -coverprofile=coverage.out -covermode=atomic
-    TEST_EXIT=$?
-    if [ -f coverage.out ]; then
-        grep -v -E "internal/store/(db|models|.*\.sql)\.go" coverage.out > coverage_clean.out || true
-        mv coverage_clean.out coverage.out
-    fi
-    exit $TEST_EXIT
 
 # Run Go tests only for the code examples
 test-examples:
@@ -50,5 +30,3 @@ coverage:
 # Run Go development server
 dev:
     go run ./cmd/wwb
-
-

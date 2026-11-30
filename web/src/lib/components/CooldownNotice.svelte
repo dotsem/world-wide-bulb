@@ -32,9 +32,9 @@
 		<Lock class="h-4 w-4 shrink-0 text-app-accent" />
 		<span class="text-sm font-medium tracking-wide flex items-center gap-1.5 whitespace-nowrap">
 			<span class="whitespace-nowrap">Cooldown active:</span>
-			<span class="font-semibold tabular-nums text-app-accent inline-block min-w-[3.5ch] text-left"
-				>{remainingSeconds}s</span
-			>
+			<span class="font-semibold tabular-nums text-app-accent inline-block min-w-[3.5ch] text-left">
+				{remainingSeconds}s
+			</span>
 		</span>
 	</div>
 {/if}

@@ -21,8 +21,9 @@
 				<p class="text-xs text-app-muted leading-relaxed">
 					Connect an ESP32, Raspberry Pi, or Shelly smart relay to the <code
 						class="px-1 py-0.5 rounded bg-app-surface-solid text-app-accent font-mono"
-						>/api/v1/events</code
-					> SSE stream to physically toggle a real room light when the state changes.
+					>
+						/api/v1/events
+					</code> SSE stream to physically toggle a real room light when the state changes.
 				</p>
 			</div>
 		</div>

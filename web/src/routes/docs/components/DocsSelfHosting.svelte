@@ -84,8 +84,10 @@
 		</h3>
 		<p class="text-xs text-app-muted leading-relaxed">
 			The Go binary embeds the entire compiled SvelteKit web client using Go's <code
-				class="px-1.5 py-0.5 rounded bg-app-bg text-app-accent font-mono">embed.FS</code
-			> and runs an in-process pure Go SQLite engine. No Node.js runtime, no external database container,
+				class="px-1.5 py-0.5 rounded bg-app-bg text-app-accent font-mono"
+			>
+				embed.FS
+			</code> and runs an in-process pure Go SQLite engine. No Node.js runtime, no external database container,
 			and no web server reverse proxy are required to get started.
 		</p>
 	</div>

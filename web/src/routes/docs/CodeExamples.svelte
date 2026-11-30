@@ -71,8 +71,10 @@
 						target="_blank"
 						rel="noreferrer external"
 						href={repoPath + langToPath[activeLang]}
-						class="text-app-accent underline">{langToPath[activeLang]}</a
+						class="text-app-accent underline"
 					>
+						{langToPath[activeLang]}
+					</a>
 				{/if}
 			</span>
 			<button

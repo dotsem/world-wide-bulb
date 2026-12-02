@@ -127,4 +127,5 @@ export class BulbState {
 }
 
 export const bulbState = new BulbState();
-bulbState.init();
+// why: this module also loads during prerender, where a relative fetch has no origin
+if (typeof window !== 'undefined') bulbState.init();

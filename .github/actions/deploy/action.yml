@@ -73,6 +73,10 @@ inputs:
     description: "Cloudflare Turnstile Secret secret"
     required: false
     default: ""
+  client-ip-header:
+    description: "CLIENT_IP_HEADER variable, header the reverse proxy puts the visitor IP in (e.g. CF-Connecting-IP)"
+    required: false
+    default: ""
 
 runs:
   using: "composite"
@@ -150,6 +154,7 @@ runs:
         CONTAINER_NAME: ${{ inputs.container-name }}
         TURNSTILE_SITE_KEY: ${{ inputs.turnstile-site-key }}
         TURNSTILE_SECRET: ${{ inputs.turnstile-secret }}
+        CLIENT_IP_HEADER: ${{ inputs.client-ip-header }}
       run: |
         cat <<EOF > .env
         APP_ENV=${APP_ENV}
@@ -162,6 +167,7 @@ runs:
         CONTAINER_NAME=${CONTAINER_NAME}
         TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
         TURNSTILE_SECRET=${TURNSTILE_SECRET}
+        CLIENT_IP_HEADER=${CLIENT_IP_HEADER}
         EOF
 
     - name: Copy deployment files

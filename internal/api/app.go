@@ -57,6 +57,7 @@ func NewApp(ctx context.Context, cfg *config.Config, db *sql.DB) (*App, error) {
 	}
 
 	router := NewRouter(restHandler, wsHandler, staticFS, cfg.IsProd, cfg.AllowedHosts, toggleGuards...)
+	router.TrustedPlatform = cfg.ClientIPHeader
 
 	return &App{
 		Router:  router,

@@ -23,6 +23,8 @@ type Config struct {
 	// TurnstileSiteKey and TurnstileSecret enable human verification on toggles when both are set.
 	TurnstileSiteKey string
 	TurnstileSecret  string
+	// ClientIPHeader names the header a reverse proxy puts the visitor's IP in; empty uses the TCP peer address.
+	ClientIPHeader string
 }
 
 // Load parses environment variables and returns a validated Config.
@@ -55,6 +57,8 @@ func Load() (*Config, error) {
 
 		TurnstileSiteKey: os.Getenv("TURNSTILE_SITE_KEY"),
 		TurnstileSecret:  os.Getenv("TURNSTILE_SECRET"),
+
+		ClientIPHeader: os.Getenv("CLIENT_IP_HEADER"),
 	}
 	if (cfg.TurnstileSiteKey == "") != (cfg.TurnstileSecret == "") {
 		return nil, errors.New("TURNSTILE_SITE_KEY and TURNSTILE_SECRET must be set together")

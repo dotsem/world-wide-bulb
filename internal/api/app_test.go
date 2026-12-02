@@ -97,6 +97,29 @@ func TestNewApp(t *testing.T) {
 		assert.NotContains(t, serve(guarded, http.MethodGet, "/api/v1/state", human).Body.String(), "turnstile_site_key")
 	})
 
+	t.Run("takes the client IP from CLIENT_IP_HEADER only when configured", func(t *testing.T) {
+		verify := func(clientIPHeader, signedIP string) int {
+			db, err := sql.Open("sqlite", ":memory:")
+			require.NoError(t, err)
+			t.Cleanup(func() { _ = db.Close() })
+			app, err := api.NewApp(context.Background(), &config.Config{IPSalt: "test_salt", TurnstileSiteKey: "k", TurnstileSecret: "s", ClientIPHeader: clientIPHeader}, db)
+			require.NoError(t, err)
+
+			exp := strconv.FormatInt(time.Now().Add(time.Hour).Unix(), 10)
+			req := httptest.NewRequest(http.MethodPost, "/api/v1/verify", nil)
+			req.Header.Set("CF-Connecting-IP", "203.0.113.7")
+			req.Header.Set("Cookie", "human=id."+exp+"."+utils.NewHasher("test_salt").Sign("human|"+signedIP+"|id|"+exp))
+			rec := httptest.NewRecorder()
+			app.Router.ServeHTTP(rec, req)
+			return rec.Code
+		}
+
+		assert.Equal(t, http.StatusNoContent, verify("CF-Connecting-IP", "203.0.113.7"))
+		assert.Equal(t, http.StatusForbidden, verify("CF-Connecting-IP", "192.0.2.1"))
+		assert.Equal(t, http.StatusForbidden, verify("", "203.0.113.7"), "header must be ignored when not configured")
+		assert.Equal(t, http.StatusNoContent, verify("", "192.0.2.1"))
+	})
+
 	t.Run("returns error when database connection is closed", func(t *testing.T) {
 		db, err := sql.Open("sqlite", ":memory:")
 		require.NoError(t, err)

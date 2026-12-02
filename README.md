@@ -105,6 +105,10 @@ docker run -d \
 
 By default anything that can send a `POST /api/v1/toggle` can flip the bulb, including `curl` and scripts. To allow only real browsers, create a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) widget for your hostname and set both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET`. Leave them empty to keep scripted toggles working.
 
+### Running behind a reverse proxy
+
+Cooldowns and rate limits are per visitor IP. Behind a proxy (Cloudflare, nginx, Caddy) every request arrives from the proxy's address, so all visitors would share one cooldown. Set `CLIENT_IP_HEADER` to the header your proxy writes the real IP into: `CF-Connecting-IP` for Cloudflare (including tunnels), `X-Real-IP` for a typical nginx setup. Only set it when the app is reachable exclusively through that proxy: the header is trusted as-is, so a client that reaches the app directly can fake any IP.
+
 ## Task Runner Reference (`just`)
 
 <!-- JUST_COMMANDS_START -->

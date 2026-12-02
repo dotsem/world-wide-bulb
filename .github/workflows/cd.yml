@@ -64,6 +64,7 @@ jobs:
           site-url: ${{ vars.SITE_URL }}
           turnstile-site-key: ${{ vars.TURNSTILE_SITE_KEY }}
           turnstile-secret: ${{ secrets.TURNSTILE_SECRET }}
+          client-ip-header: ${{ vars.CLIENT_IP_HEADER }}
 
       - name: Upload Binary to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.tag != ''

@@ -153,6 +153,7 @@ func main() {
 					id: 42,
 					state: true,
 					reason: 'It was getting dark here',
+					country: 'BE',
 					created_at: '2026-10-14T08:00:00Z'
 				}
 			],
@@ -172,6 +173,7 @@ func main() {
 			id: 42,
 			state: true,
 			reason: 'It was getting dark here',
+			country: 'BE',
 			created_at: '2026-10-14T08:00:00Z'
 		}),
 		highlightJson({
@@ -189,6 +191,7 @@ func main() {
 			id: 42,
 			state: true,
 			reason: 'It was getting dark here',
+			country: 'BE',
 			created_at: '2026-10-14T08:00:00Z'
 		}),
 		highlightJson({

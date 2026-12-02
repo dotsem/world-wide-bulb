@@ -76,6 +76,7 @@ export class HistoryState {
 			id: msg.id,
 			state: msg.state,
 			reason: msg.reason || '',
+			country: msg.country,
 			created_at: msg.created_at || new SvelteDate().toISOString()
 		};
 

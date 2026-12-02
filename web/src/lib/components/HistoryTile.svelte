@@ -1,17 +1,29 @@
 <script lang="ts">
 	import type { FormattedHistoryItem } from '#lib/state/history.svelte.ts';
+	import { countryLabel } from '#lib/country.ts';
 	import { Lightbulb, LightbulbOff, MessageSquare, Trophy } from '@lucide/svelte';
 
 	let { item }: { item: FormattedHistoryItem } = $props();
 
 	let isMilestone = $derived(item.id % 100 === 0);
+	let country = $derived(countryLabel(item.country));
 </script>
 
 <div
-	class="group relative flex items-center justify-between gap-3 sm:gap-4 rounded-2xl border border-app-border p-3.5 sm:p-5 [content-visibility:auto] [contain-intrinsic-size:0_80px] transition-all duration-200 {item.state
+	class="group relative flex items-center justify-between gap-3 sm:gap-4 rounded-2xl border border-app-border p-3.5 sm:p-5 transition-all duration-200 {item.state
 		? ' bg-app-accent/15'
 		: ' bg-app-surface/40'}"
 >
+	{#if country}
+		<span
+			class="absolute -left-3 -top-2 -rotate-20 text-3xl"
+			role="img"
+			aria-label="Toggled from {country.name}"
+			title={country.name}
+		>
+			{country.flag}
+		</span>
+	{/if}
 	<div
 		class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl font-extrabold text-xs border transition-all z-10 {item.state
 			? 'bg-app-accent/20 text-app-accent border-app-accent/50 shadow-md shadow-app-accent/20 ring-2 ring-app-accent/20'
@@ -49,7 +61,9 @@
 	</div>
 
 	<div class="flex flex-col items-end text-right shrink-0">
-		<span class="text-xs font-mono font-semibold text-app-accent/80">#{item.id}</span>
+		<span class="flex items-center gap-1.5 text-xs font-mono font-semibold text-app-accent/80">
+			#{item.id}
+		</span>
 		<span class="text-[11px] text-app-muted font-medium">{item.formattedDate}</span>
 		<span class="text-[10px] text-app-muted/70">({item.relativeTime})</span>
 	</div>

@@ -1,0 +1,1 @@
+ALTER TABLE toggles ADD COLUMN country TEXT NOT NULL DEFAULT '';

@@ -51,9 +51,10 @@ func (m *mockStore) InsertToggle(_ context.Context, arg store.InsertToggleParams
 		return store.Toggle{}, m.insertErr
 	}
 	return store.Toggle{
-		State:  arg.State,
-		IpHash: arg.IpHash,
-		Uuid:   arg.Uuid,
+		State:   arg.State,
+		IpHash:  arg.IpHash,
+		Uuid:    arg.Uuid,
+		Country: arg.Country,
 	}, nil
 }
 
@@ -90,33 +91,34 @@ func TestToggle(t *testing.T) {
 	t.Run("successful toggle and state flip", func(t *testing.T) {
 		e := NewEngine(ctx, &mockStore{latest: store.Toggle{State: false}})
 
-		toggle, remainingTime, err := e.Toggle(ctx, testIP)
+		toggle, remainingTime, err := e.Toggle(ctx, testIP, "BE")
 		assert.NoError(t, err)
 		assert.True(t, toggle.State)
 		assert.True(t, e.GetState())
 		assert.Equal(t, testIP, toggle.IpHash)
+		assert.Equal(t, "BE", toggle.Country)
 		assert.NotZero(t, remainingTime)
 	})
 
 	t.Run("rate limited on rapid toggle from same IP", func(t *testing.T) {
 		e := NewEngine(ctx, &mockStore{})
 
-		_, _, err := e.Toggle(ctx, testIP)
+		_, _, err := e.Toggle(ctx, testIP, "")
 		assert.NoError(t, err)
 
-		_, _, err = e.Toggle(ctx, testIP)
+		_, _, err = e.Toggle(ctx, testIP, "")
 		assert.ErrorIs(t, err, ErrCooldown)
 	})
 
 	t.Run("different IP allowed during other IP cooldown after global debounce", func(t *testing.T) {
 		e := NewEngineWithCooldown(ctx, &mockStore{}, NewCooldown(10*time.Millisecond))
 
-		_, _, err := e.Toggle(ctx, "ip_1")
+		_, _, err := e.Toggle(ctx, "ip_1", "")
 		assert.NoError(t, err)
 
 		time.Sleep(3 * time.Millisecond)
 
-		toggle, remainingTime, err := e.Toggle(ctx, "ip_2")
+		toggle, remainingTime, err := e.Toggle(ctx, "ip_2", "")
 		assert.NoError(t, err)
 		assert.False(t, toggle.State)
 		assert.NotZero(t, remainingTime)
@@ -125,10 +127,10 @@ func TestToggle(t *testing.T) {
 	t.Run("blocks rapid toggle from different IP within global debounce window", func(t *testing.T) {
 		e := NewEngine(ctx, &mockStore{})
 
-		_, _, err := e.Toggle(ctx, "ip_1")
+		_, _, err := e.Toggle(ctx, "ip_1", "")
 		assert.NoError(t, err)
 
-		_, _, err = e.Toggle(ctx, "ip_2")
+		_, _, err = e.Toggle(ctx, "ip_2", "")
 		assert.ErrorIs(t, err, ErrGlobalDebounce)
 	})
 
@@ -136,12 +138,12 @@ func TestToggle(t *testing.T) {
 		s := &mockStore{insertErr: errors.New("db error")}
 		e := NewEngine(ctx, s)
 
-		_, _, err := e.Toggle(ctx, testIP)
+		_, _, err := e.Toggle(ctx, testIP, "")
 		assert.Error(t, err)
 		assert.False(t, e.GetState())
 
 		s.insertErr = nil
-		_, _, err = e.Toggle(ctx, testIP)
+		_, _, err = e.Toggle(ctx, testIP, "")
 		assert.NoError(t, err)
 	})
 
@@ -149,7 +151,7 @@ func TestToggle(t *testing.T) {
 		e := NewEngine(ctx, &mockStore{})
 		e.RecordCooldown("manual_ip")
 
-		_, _, err := e.Toggle(ctx, "manual_ip")
+		_, _, err := e.Toggle(ctx, "manual_ip", "")
 		assert.ErrorIs(t, err, ErrCooldown)
 	})
 
@@ -161,7 +163,7 @@ func TestToggle(t *testing.T) {
 
 	t.Run("UpdateReason attaches reason for valid UUID", func(t *testing.T) {
 		e := NewEngine(ctx, &mockStore{rowsAffected: 1})
-		toggle, _, err := e.Toggle(ctx, testIP)
+		toggle, _, err := e.Toggle(ctx, testIP, "")
 		require.NoError(t, err)
 
 		_, err = e.UpdateReason(ctx, toggle.Uuid, "new reason")

@@ -23,6 +23,7 @@ func TestFromToggle(t *testing.T) {
 			Time:  now,
 			Valid: true,
 		},
+		Country: "BE",
 	}
 
 	msg := ws.FromToggle(toggle)
@@ -32,6 +33,7 @@ func TestFromToggle(t *testing.T) {
 	assert.True(t, msg.State)
 	assert.Equal(t, "test reason", msg.Reason)
 	assert.Equal(t, now, msg.CreatedAt)
+	assert.Equal(t, "BE", msg.Country)
 }
 
 func TestFromReason(t *testing.T) {

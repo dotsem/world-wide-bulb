@@ -11,7 +11,7 @@ import (
 )
 
 const getLatestToggle = `-- name: GetLatestToggle :one
-SELECT id, state, reason, created_at, ip_hash, uuid FROM toggles
+SELECT id, state, reason, created_at, ip_hash, uuid, country FROM toggles
 ORDER BY id DESC
 LIMIT 1
 `
@@ -26,12 +26,13 @@ func (q *Queries) GetLatestToggle(ctx context.Context) (Toggle, error) {
 		&i.CreatedAt,
 		&i.IpHash,
 		&i.Uuid,
+		&i.Country,
 	)
 	return i, err
 }
 
 const getRecentToggles = `-- name: GetRecentToggles :many
-SELECT id, state, reason, created_at, ip_hash, uuid FROM toggles
+SELECT id, state, reason, created_at, ip_hash, uuid, country FROM toggles
 ORDER BY id DESC
 LIMIT ?
 `
@@ -52,6 +53,7 @@ func (q *Queries) GetRecentToggles(ctx context.Context, limit int64) ([]Toggle, 
 			&i.CreatedAt,
 			&i.IpHash,
 			&i.Uuid,
+			&i.Country,
 		); err != nil {
 			return nil, err
 		}
@@ -67,7 +69,7 @@ func (q *Queries) GetRecentToggles(ctx context.Context, limit int64) ([]Toggle, 
 }
 
 const getToggleByUUID = `-- name: GetToggleByUUID :one
-SELECT id, state, reason, created_at, ip_hash, uuid FROM toggles
+SELECT id, state, reason, created_at, ip_hash, uuid, country FROM toggles
 WHERE uuid = ?
 `
 
@@ -81,12 +83,13 @@ func (q *Queries) GetToggleByUUID(ctx context.Context, uuid string) (Toggle, err
 		&i.CreatedAt,
 		&i.IpHash,
 		&i.Uuid,
+		&i.Country,
 	)
 	return i, err
 }
 
 const getTogglesBefore = `-- name: GetTogglesBefore :many
-SELECT id, state, reason, created_at, ip_hash, uuid FROM toggles
+SELECT id, state, reason, created_at, ip_hash, uuid, country FROM toggles
 WHERE id < ?
 ORDER BY id DESC
 LIMIT ?
@@ -113,6 +116,7 @@ func (q *Queries) GetTogglesBefore(ctx context.Context, arg GetTogglesBeforePara
 			&i.CreatedAt,
 			&i.IpHash,
 			&i.Uuid,
+			&i.Country,
 		); err != nil {
 			return nil, err
 		}
@@ -128,19 +132,25 @@ func (q *Queries) GetTogglesBefore(ctx context.Context, arg GetTogglesBeforePara
 }
 
 const insertToggle = `-- name: InsertToggle :one
-INSERT INTO toggles (uuid, state, ip_hash)
-VALUES (?, ?, ?)
-RETURNING id, state, reason, created_at, ip_hash, uuid
+INSERT INTO toggles (uuid, state, ip_hash, country)
+VALUES (?, ?, ?, ?)
+RETURNING id, state, reason, created_at, ip_hash, uuid, country
 `
 
 type InsertToggleParams struct {
-	Uuid   string `json:"uuid"`
-	State  bool   `json:"state"`
-	IpHash string `json:"ip_hash"`
+	Uuid    string `json:"uuid"`
+	State   bool   `json:"state"`
+	IpHash  string `json:"ip_hash"`
+	Country string `json:"country"`
 }
 
 func (q *Queries) InsertToggle(ctx context.Context, arg InsertToggleParams) (Toggle, error) {
-	row := q.db.QueryRowContext(ctx, insertToggle, arg.Uuid, arg.State, arg.IpHash)
+	row := q.db.QueryRowContext(ctx, insertToggle,
+		arg.Uuid,
+		arg.State,
+		arg.IpHash,
+		arg.Country,
+	)
 	var i Toggle
 	err := row.Scan(
 		&i.ID,
@@ -149,6 +159,7 @@ func (q *Queries) InsertToggle(ctx context.Context, arg InsertToggleParams) (Tog
 		&i.CreatedAt,
 		&i.IpHash,
 		&i.Uuid,
+		&i.Country,
 	)
 	return i, err
 }

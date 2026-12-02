@@ -57,6 +57,34 @@ func TestServeStatic(t *testing.T) {
 		assert.Contains(t, rec.Body.String(), "404 page not found")
 	})
 
+	t.Run("serves 404.html with 404 status for unknown paths", func(t *testing.T) {
+		fsys := fstest.MapFS{
+			"index.html": &fstest.MapFile{Data: []byte("<html>Home</html>")},
+			"404.html":   &fstest.MapFile{Data: []byte("<html>Nope</html>")},
+		}
+		router := gin.New()
+		router.Use(api.ServeStatic(fsys))
+
+		req := httptest.NewRequest(http.MethodGet, "/missing", nil)
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+
+		assert.Equal(t, http.StatusNotFound, rec.Code)
+		assert.Equal(t, "<html>Nope</html>", rec.Body.String())
+	})
+
+	t.Run("does not serve 404.html with 200 on direct request", func(t *testing.T) {
+		fsys := fstest.MapFS{"404.html": &fstest.MapFile{Data: []byte("<html>Nope</html>")}}
+		router := gin.New()
+		router.Use(api.ServeStatic(fsys))
+
+		req := httptest.NewRequest(http.MethodGet, "/404.html", nil)
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+
+		assert.Equal(t, http.StatusNotFound, rec.Code)
+	})
+
 	t.Run("serves index.html for root path request", func(t *testing.T) {
 		fsys := fstest.MapFS{
 			"index.html": &fstest.MapFile{Data: []byte("<html>Home</html>")},

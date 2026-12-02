@@ -10,7 +10,10 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// ServeStatic creates a gin.HandlerFunc that serves static assets from staticFS with SPA fallback.
+// notFoundPage is the SvelteKit fallback shell, served only with a 404 status.
+const notFoundPage = "404.html"
+
+// ServeStatic creates a gin.HandlerFunc that serves static assets from staticFS, answering unknown paths with the 404 page.
 func ServeStatic(staticFS fs.FS) gin.HandlerFunc {
 	fileServer := http.FileServer(http.FS(staticFS))
 
@@ -26,7 +29,7 @@ func ServeStatic(staticFS fs.FS) gin.HandlerFunc {
 			c.Header("Cache-Control", "no-cache, must-revalidate")
 		}
 
-		if stat, err := fs.Stat(staticFS, reqPath); err == nil && !stat.IsDir() {
+		if stat, err := fs.Stat(staticFS, reqPath); err == nil && !stat.IsDir() && reqPath != notFoundPage {
 			fileServer.ServeHTTP(c.Writer, c.Request)
 			c.Abort()
 			return
@@ -40,14 +43,11 @@ func ServeStatic(staticFS fs.FS) gin.HandlerFunc {
 			return
 		}
 
-		if stat, err := fs.Stat(staticFS, "index.html"); err == nil && !stat.IsDir() {
+		if notFound, readErr := fs.ReadFile(staticFS, notFoundPage); readErr == nil {
 			c.Header("Cache-Control", "no-cache, must-revalidate")
-			indexContent, readErr := fs.ReadFile(staticFS, "index.html")
-			if readErr == nil {
-				c.Data(http.StatusOK, "text/html; charset=utf-8", indexContent)
-				c.Abort()
-				return
-			}
+			c.Data(http.StatusNotFound, "text/html; charset=utf-8", notFound)
+			c.Abort()
+			return
 		}
 
 		c.String(http.StatusNotFound, "404 page not found")

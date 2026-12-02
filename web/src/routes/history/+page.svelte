@@ -3,6 +3,8 @@
 	import { LoaderCircle } from '@lucide/svelte';
 	import { bulbState, historyState, HistoryTile, Bulb } from '#lib';
 	import Header from '#lib/components/Header.svelte';
+	import ClientOnly from '#lib/components/ClientOnly.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 
 	let sentinelEl = $state<HTMLElement | null>(null);
 
@@ -27,13 +29,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Toggle History - World Wide Bulb</title>
-	<meta
-		name="description"
-		content="View historical toggle events and community reasons for World Wide Bulb."
-	/>
-</svelte:head>
+<Seo
+	title="Toggle History"
+	description="View historical toggle events and community reasons for World Wide Bulb."
+	path="/history"
+/>
 
 <div
 	class="sticky top-0 z-40 px-4 py-4 sm:px-8 bg-app-surface-solid mb-8 flex items-center justify-between border-b border-app-border overflow-hidden"
@@ -116,4 +116,4 @@
 		</div>
 	{/if}
 </div>
-<Header position="bottom" />
+<ClientOnly><Header position="bottom" /></ClientOnly>

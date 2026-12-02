@@ -15,4 +15,5 @@ type Toggle struct {
 	CreatedAt sql.NullTime   `json:"created_at"`
 	IpHash    string         `json:"ip_hash"`
 	Uuid      string         `json:"uuid"`
+	Country   string         `json:"country"`
 }

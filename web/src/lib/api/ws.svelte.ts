@@ -13,6 +13,7 @@ export interface StateChangedEvent {
 	id?: number;
 	state: boolean;
 	reason?: string;
+	country?: string;
 	created_at?: string;
 }
 

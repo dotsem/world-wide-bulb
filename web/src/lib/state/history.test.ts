@@ -14,6 +14,7 @@ type MockHistoryWsClient = {
 		id: number;
 		state: boolean;
 		reason?: string;
+		country?: string;
 		created_at?: string;
 	}) => void;
 	emitReasonUpdate: (msg: { type: string; toggle_id: number; reason: string }) => void;
@@ -63,6 +64,16 @@ describe('HistoryState', () => {
 		expect(state.initialLoading).toBe(true);
 		expect(state.hasMore).toBe(true);
 		expect(state.error).toBeNull();
+	});
+
+	it('keeps the country of a live toggle', () => {
+		(wsClient as unknown as MockHistoryWsClient).emitStateChange({
+			id: 1,
+			state: true,
+			country: 'BE',
+			created_at: '2026-10-12T12:00:00Z'
+		});
+		expect(state.items[0].country).toBe('BE');
 	});
 
 	it('refreshes items from restApi.history', async () => {

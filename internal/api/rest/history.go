@@ -15,6 +15,7 @@ type HistoryItem struct {
 	ID        int64     `json:"id"`
 	State     bool      `json:"state"`
 	Reason    string    `json:"reason,omitempty"`
+	Country   string    `json:"country,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
@@ -59,6 +60,7 @@ func (h *Handler) GetHistory(c *gin.Context) {
 			ID:        t.ID,
 			State:     t.State,
 			Reason:    t.Reason.String,
+			Country:   t.Country,
 			CreatedAt: t.CreatedAt.Time,
 		}
 	}

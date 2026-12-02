@@ -46,6 +46,33 @@ func TestGetHistory(t *testing.T) {
 		assert.Equal(t, false, rawMap["has_more"])
 	})
 
+	t.Run("exposes the toggler's country only when the CF-IPCountry header is a real country code", func(t *testing.T) {
+		cases := map[string]string{"BE": "BE", "": "", "XX": "", "T1": "", "be": "", "BEL": "", "<b>": ""}
+		for header, want := range cases {
+			env := setupTestEnv(t)
+
+			reqToggle := httptest.NewRequest(http.MethodPost, "/api/v1/toggle", nil)
+			reqToggle.Header.Set("CF-IPCountry", header)
+			recToggle := httptest.NewRecorder()
+			env.router.ServeHTTP(recToggle, reqToggle)
+			require.Equal(t, http.StatusOK, recToggle.Code)
+
+			recHistory := httptest.NewRecorder()
+			env.router.ServeHTTP(recHistory, httptest.NewRequest(http.MethodGet, "/api/v1/history", nil))
+
+			var body struct {
+				Toggles []map[string]any `json:"toggles"`
+			}
+			require.NoError(t, json.Unmarshal(recHistory.Body.Bytes(), &body))
+			require.Len(t, body.Toggles, 1)
+			if want == "" {
+				assert.NotContains(t, body.Toggles[0], "country", "header %q", header)
+			} else {
+				assert.Equal(t, want, body.Toggles[0]["country"], "header %q", header)
+			}
+		}
+	})
+
 	t.Run("supports limit and cursor pagination", func(t *testing.T) {
 		env := setupTestEnv(t)
 		ctx := context.Background()

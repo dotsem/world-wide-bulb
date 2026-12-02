@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"regexp"
 	"time"
 	"world-wide-bulb/internal/api/ws"
 	"world-wide-bulb/internal/bulb"
@@ -15,6 +16,19 @@ const (
 	errKey            = "error"
 	errInternalServer = "internal server error"
 )
+
+var countryCode = regexp.MustCompile(`^[A-Z]{2}$`)
+
+// toggleCountry reads the country Cloudflare resolved for the visitor; XX means unknown, T1 is Tor.
+// shortcut: trusts the header like CLIENT_IP_HEADER, a client reaching the app directly can pick any flag; read it from config when another geo source is needed.
+// TODO: add other ways of getting country then cloudflare headers
+func toggleCountry(c *gin.Context) string {
+	code := c.GetHeader("CF-IPCountry")
+	if code == "XX" || !countryCode.MatchString(code) {
+		return ""
+	}
+	return code
+}
 
 // ToggleResponse defines the response payload for toggling the bulb.
 type ToggleResponse struct {
@@ -28,7 +42,7 @@ type ToggleResponse struct {
 func (h *Handler) PostToggle(c *gin.Context) {
 	primaryKey, secondaryKey := h.getOrCreateDeviceID(c)
 
-	toggle, remainingTime, err := h.engine.Toggle(c.Request.Context(), h.hasher.Hash(primaryKey))
+	toggle, remainingTime, err := h.engine.Toggle(c.Request.Context(), h.hasher.Hash(primaryKey), toggleCountry(c))
 	if err != nil {
 		if errors.Is(err, bulb.ErrCooldown) ||
 			errors.Is(err, bulb.ErrGlobalDebounce) ||

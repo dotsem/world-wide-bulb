@@ -87,7 +87,8 @@ func (e *Engine) RecordCooldown(ipHash string) time.Duration {
 // Toggle flips the state of the bulb and records the toggle in the database
 // It returns the new toggle record and an error if the toggle failed
 // The toggle is rate limited based on the cooldown time
-func (e *Engine) Toggle(ctx context.Context, ipHash string) (store.Toggle, time.Duration, error) {
+// country is the toggler's ISO 3166-1 alpha-2 code, or empty when unknown
+func (e *Engine) Toggle(ctx context.Context, ipHash, country string) (store.Toggle, time.Duration, error) {
 	if remaining, err := e.cooldown.CheckCanToggle(ipHash); err != nil {
 		return store.Toggle{}, remaining, err
 	}
@@ -103,9 +104,10 @@ func (e *Engine) Toggle(ctx context.Context, ipHash string) (store.Toggle, time.
 	toggleUUID := uuid.NewString()
 
 	toggle, err := e.store.InsertToggle(ctx, store.InsertToggleParams{
-		Uuid:   toggleUUID,
-		State:  newState,
-		IpHash: ipHash,
+		Uuid:    toggleUUID,
+		State:   newState,
+		IpHash:  ipHash,
+		Country: country,
 	})
 	if err != nil {
 		slog.Error("failed to insert toggle into db", "error", err)

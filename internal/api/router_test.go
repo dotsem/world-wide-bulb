@@ -42,6 +42,7 @@ func TestNewRouter(t *testing.T) {
 
 	testFS := fstest.MapFS{
 		"index.html": &fstest.MapFile{Data: []byte("<html>SPA</html>")},
+		"404.html":   &fstest.MapFile{Data: []byte("<html>NotFound</html>")},
 		"test.js":    &fstest.MapFile{Data: []byte("console.log('hi');")},
 	}
 
@@ -104,12 +105,12 @@ func TestNewRouter(t *testing.T) {
 		assert.Contains(t, rec.Body.String(), "console.log")
 	})
 
-	t.Run("SPA Fallback route", func(t *testing.T) {
-		req := httptest.NewRequest(http.MethodGet, "/history", nil)
+	t.Run("Unknown route serves 404 page", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/nope", nil)
 		rec := httptest.NewRecorder()
 		router.ServeHTTP(rec, req)
-		assert.Equal(t, http.StatusOK, rec.Code)
-		assert.Contains(t, rec.Body.String(), "<html>SPA</html>")
+		assert.Equal(t, http.StatusNotFound, rec.Code)
+		assert.Contains(t, rec.Body.String(), "<html>NotFound</html>")
 	})
 
 	t.Run("Production mode sets release mode", func(t *testing.T) {

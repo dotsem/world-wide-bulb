@@ -57,6 +57,14 @@ inputs:
   ts-oauth-secret:
     description: "Tailscale OAuth Secret"
     required: true
+  site-url:
+    description: "Public origin baked into the frontend build (canonical, og:image, sitemap), e.g. https://example.com"
+    required: false
+    default: ""
+  noindex:
+    description: "Set to true to add a noindex robots meta tag to the frontend build (staging)"
+    required: false
+    default: "false"
   turnstile-site-key:
     description: "Cloudflare Turnstile Site Key secret"
     required: false
@@ -83,6 +91,9 @@ runs:
 
     - name: Build Single Binary with Embedded Svelte
       shell: bash
+      env:
+        VITE_SITE_URL: ${{ inputs.site-url }}
+        VITE_NOINDEX: ${{ inputs.noindex }}
       run: |
         just build-prod
         cp bin/wwb bin/wwb-bin

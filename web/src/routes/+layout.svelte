@@ -4,6 +4,7 @@
 	import bulb_on from '#lib/assets/bulb_on.svg';
 	import bulb_off from '#lib/assets/bulb_off.svg';
 	import NavToolBar from '#lib/components/NavToolBar.svelte';
+	import ClientOnly from '#lib/components/ClientOnly.svelte';
 	import { bulbState, Toast } from '#lib';
 
 	let { children } = $props();
@@ -21,7 +22,6 @@
 </script>
 
 <svelte:head>
-	<title>World Wide Bulb</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
@@ -35,5 +35,5 @@
 		{@render children()}
 	</main>
 
-	<Toast />
+	<ClientOnly><Toast /></ClientOnly>
 </div>

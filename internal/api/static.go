@@ -40,14 +40,11 @@ func ServeStatic(staticFS fs.FS) gin.HandlerFunc {
 			return
 		}
 
-		if stat, err := fs.Stat(staticFS, "index.html"); err == nil && !stat.IsDir() {
+		if notFound, readErr := fs.ReadFile(staticFS, "404.html"); readErr == nil {
 			c.Header("Cache-Control", "no-cache, must-revalidate")
-			indexContent, readErr := fs.ReadFile(staticFS, "index.html")
-			if readErr == nil {
-				c.Data(http.StatusOK, "text/html; charset=utf-8", indexContent)
-				c.Abort()
-				return
-			}
+			c.Data(http.StatusNotFound, "text/html; charset=utf-8", notFound)
+			c.Abort()
+			return
 		}
 
 		c.String(http.StatusNotFound, "404 page not found")

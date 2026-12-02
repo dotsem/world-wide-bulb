@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowLeft, BookOpen, Globe, Radio, Webhook } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
+	import Seo from '#lib/components/Seo.svelte';
 	import DocsBar from './components/DocsBar.svelte';
 	import DocsHero from './components/DocsHero.svelte';
 	import DocsUseCases from './components/DocsUseCases.svelte';
@@ -63,13 +64,11 @@
 	const ep = $derived(data.endpoints);
 </script>
 
-<svelte:head>
-	<title>API & Stream Docs - World Wide Bulb</title>
-	<meta
-		name="description"
-		content="Developer documentation and code examples (JavaScript, Python, Go, cURL) for World Wide Bulb REST and Realtime endpoints."
-	/>
-</svelte:head>
+<Seo
+	title="API & Stream Docs"
+	description="Developer documentation and code examples (JavaScript, Python, Go, cURL) for World Wide Bulb REST and Realtime endpoints."
+	path="/docs"
+/>
 
 <!-- Sticky Top Bar -->
 <div

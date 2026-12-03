@@ -38,6 +38,10 @@ build: web::build
 build-prod:
     CGO_ENABLED=0 GOOS=linux GOARCH=amd64 just build
 
+# Run both dev envs in one terminal
+[parallel]
+dev: go::dev web::dev
+
 # Generate OpenAPI / Swagger docs
 swagger:
     swag init -g cmd/wwb/main.go -o internal/api/docs

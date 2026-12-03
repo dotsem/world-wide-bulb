@@ -7,12 +7,6 @@ import (
 	"time"
 )
 
-// ViewerMessage represents a viewer count payload for WebSocket broadcast.
-type ViewerMessage struct {
-	Type  string `json:"type"`
-	Count int    `json:"count"`
-}
-
 // Hub coordinates active WebSocket clients and broadcasts state payloads.
 type Hub struct {
 	clients      map[*Client]bool

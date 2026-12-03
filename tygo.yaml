@@ -1,0 +1,11 @@
+packages:
+  - path: world-wide-bulb/internal/api/rest
+    output_path: web/src/lib/types/rest.gen.ts
+    include_files: [history.go, reason.go, state.go, toggle.go]
+    type_mappings:
+      time.Time: string
+  - path: world-wide-bulb/internal/api/ws
+    output_path: web/src/lib/types/ws.gen.ts
+    include_files: [message.go]
+    type_mappings:
+      time.Time: string

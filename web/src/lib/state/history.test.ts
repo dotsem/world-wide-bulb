@@ -17,7 +17,7 @@ type MockHistoryWsClient = {
 		country?: string;
 		created_at?: string;
 	}) => void;
-	emitReasonUpdate: (msg: { type: string; toggle_id: number; reason: string }) => void;
+	emitReasonUpdate: (msg: { type: string; id: number; reason: string }) => void;
 };
 
 vi.mock('#lib/api/ws.svelte.ts', () => {
@@ -25,7 +25,7 @@ vi.mock('#lib/api/ws.svelte.ts', () => {
 		| ((msg: { id: number; state: boolean; reason?: string; created_at?: string }) => void)
 		| undefined;
 	let reasonUpdateHandler:
-		((msg: { type: string; toggle_id: number; reason: string }) => void) | undefined;
+		((msg: { type: string; id: number; reason: string }) => void) | undefined;
 
 	return {
 		wsClient: {
@@ -43,7 +43,7 @@ vi.mock('#lib/api/ws.svelte.ts', () => {
 				reason?: string;
 				created_at?: string;
 			}) => stateChangeHandler?.(msg),
-			emitReasonUpdate: (msg: { type: string; toggle_id: number; reason: string }) =>
+			emitReasonUpdate: (msg: { type: string; id: number; reason: string }) =>
 				reasonUpdateHandler?.(msg)
 		}
 	};
@@ -127,7 +127,7 @@ describe('HistoryState', () => {
 				{ id: 3, state: true, reason: 'Daylight', created_at: '2026-10-12T12:00:00Z' },
 				{ id: 2, state: false, reason: '', created_at: '2026-10-12T11:00:00Z' }
 			],
-			next_cursor: undefined,
+			next_cursor: 0,
 			has_more: false
 		});
 
@@ -136,7 +136,7 @@ describe('HistoryState', () => {
 		expect(state.items).toHaveLength(2);
 		expect(state.items[1].id).toBe(2);
 		expect(state.hasMore).toBe(false);
-		expect(state.nextCursor).toBeUndefined();
+		expect(state.nextCursor).toBe(0);
 	});
 
 	it('guards loadMore against concurrent or completed calls', async () => {
@@ -232,7 +232,7 @@ describe('HistoryState', () => {
 
 		(wsClient as unknown as MockHistoryWsClient).emitReasonUpdate({
 			type: 'reason_updated',
-			toggle_id: 10,
+			id: 10,
 			reason: 'Because darkness'
 		});
 

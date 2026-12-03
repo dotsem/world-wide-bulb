@@ -142,6 +142,8 @@ Cooldowns and rate limits are per visitor IP. Behind a proxy (Cloudflare, nginx,
 | `just go test-examples` | Run Go tests only for the code examples |
 | `just go coverage` | Run Go tests with coverage report (excluding generated sqlc files) |
 | `just go dev` | Run Go development server |
+| `just go gen-types` | Generate TypeScript API types from Go structs (see tygo.yaml) |
+| `just go gen-types-check` | Verify generated TypeScript API types are in sync with Go structs |
 
 ### Frontend (`just web <cmd>`)
 

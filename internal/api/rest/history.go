@@ -19,6 +19,13 @@ type HistoryItem struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// HistoryResponse is a page of toggle history with a cursor for the next page.
+type HistoryResponse struct {
+	Toggles    []HistoryItem `json:"toggles"`
+	NextCursor int64         `json:"next_cursor"`
+	HasMore    bool          `json:"has_more"`
+}
+
 // GetHistory returns recent toggle events from the database with position-pointer pagination.
 func (h *Handler) GetHistory(c *gin.Context) {
 	limit := int64(20)
@@ -72,9 +79,9 @@ func (h *Handler) GetHistory(c *gin.Context) {
 		hasMore = int64(len(toggles)) == limit
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"toggles":     items,
-		"next_cursor": nextCursor,
-		"has_more":    hasMore,
+	c.JSON(http.StatusOK, HistoryResponse{
+		Toggles:    items,
+		NextCursor: nextCursor,
+		HasMore:    hasMore,
 	})
 }

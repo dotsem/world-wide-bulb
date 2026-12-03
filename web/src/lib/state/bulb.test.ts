@@ -87,6 +87,7 @@ describe('BulbState', () => {
 		vi.mocked(restApi.state).mockResolvedValueOnce({
 			state: false,
 			cooldown_ms: 0,
+			viewers: 1,
 			turnstile_site_key: 'site-key'
 		});
 		await state.init();

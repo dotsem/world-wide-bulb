@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"os"
 	"path/filepath"
 	"testing"
@@ -10,6 +11,24 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+// waitForMigration blocks until the last schema migration is visible, so cancelling the
+// context cannot race the migration on slow disks.
+func waitForMigration(t *testing.T, dbFile string) {
+	t.Helper()
+	assert.Eventually(t, func() bool {
+		if _, err := os.Stat(dbFile); err != nil {
+			return false
+		}
+		db, err := sql.Open("sqlite", dbFile)
+		if err != nil {
+			return false
+		}
+		defer func() { _ = db.Close() }()
+		_, err = db.Exec("SELECT country FROM toggles LIMIT 0")
+		return err == nil
+	}, 10*time.Second, 20*time.Millisecond, "migration did not complete")
+}
 
 func TestRun(t *testing.T) {
 	t.Run("returns error on invalid port", func(t *testing.T) {
@@ -45,7 +64,7 @@ func TestRun(t *testing.T) {
 
 		ctx, cancel := context.WithCancel(context.Background())
 		go func() {
-			time.Sleep(250 * time.Millisecond)
+			waitForMigration(t, dbFile)
 			cancel()
 		}()
 

@@ -156,6 +156,7 @@ Before writing any code, stop at the first rung that holds:
 | `just web test-unit` | Run Web unit tests |
 | `just web test-unit-coverage` | Run Web unit tests with coverage report |
 | `just web test-e2e` | Run Web end-to-end tests |
+| `just web test-fullstack` | Run end-to-end tests against the real backend binary (needs Go) |
 | `just web playwright-install` | Install Playwright browsers and dependencies |
 | `just web build` | Build Svelte static assets |
 | `just web audit` | Audit frontend dependencies |

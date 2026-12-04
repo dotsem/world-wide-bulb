@@ -20,6 +20,7 @@
 		"test:unit": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:e2e": "playwright test",
+		"test:fullstack": "playwright test -c playwright.fullstack.config.ts",
 		"test": "pnpm run test:unit && pnpm run test:e2e"
 	},
 	"devDependencies": {

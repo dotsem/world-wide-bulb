@@ -38,9 +38,13 @@ test-unit-coverage:
 test-e2e:
     pnpm test:e2e
 
+# Run end-to-end tests against the real backend binary (needs Go)
+test-fullstack *args:
+    pnpm test:fullstack {{args}}
+
 # Install Playwright browsers and dependencies
-playwright-install:
-    pnpm exec playwright install --with-deps chromium
+playwright-install *browsers='chromium':
+    pnpm exec playwright install --with-deps {{browsers}}
 
 # Build Svelte static assets
 build:

@@ -1,7 +1,8 @@
 import { restApi } from '#lib/api/rest.ts';
 import { SvelteDate, SvelteSet } from 'svelte/reactivity';
-import { wsClient, type StateChangedEvent, type ReasonUpdatedEvent } from '#lib/api/ws.svelte.ts';
-import type { HistoryItem } from '#lib/types/rest.types.ts';
+import { wsClient } from '#lib/api/ws.svelte.ts';
+import type { HistoryItem } from '#lib/types/rest.gen.ts';
+import type { ReasonMessage, StateMessage } from '#lib/types/ws.gen.ts';
 
 export interface FormattedHistoryItem extends HistoryItem {
 	formattedDate: string;
@@ -59,7 +60,7 @@ export class HistoryState {
 		return this.items[0]?.id ?? 0;
 	}
 
-	private handleStateChange(msg: StateChangedEvent) {
+	private handleStateChange(msg: StateMessage) {
 		if (msg.id === undefined) return;
 
 		const existingIdx = this.items.findIndex((t) => t.id === msg.id);
@@ -88,10 +89,8 @@ export class HistoryState {
 		this.items = [prepareItem(newItem), ...this.items];
 	}
 
-	private handleReasonUpdate(msg: ReasonUpdatedEvent) {
-		const targetId = msg.toggle_id ?? (typeof msg.id === 'number' ? msg.id : undefined);
-		if (targetId === undefined) return;
-		this.items = this.items.map((t) => (t.id === targetId ? { ...t, reason: msg.reason } : t));
+	private handleReasonUpdate(msg: ReasonMessage) {
+		this.items = this.items.map((t) => (t.id === msg.id ? { ...t, reason: msg.reason } : t));
 	}
 
 	refresh = async () => {

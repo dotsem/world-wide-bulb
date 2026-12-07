@@ -30,3 +30,11 @@ coverage:
 # Run Go development server
 dev:
     go run ./cmd/wwb
+
+# Generate TypeScript API types from Go structs (see tygo.yaml)
+gen-types:
+    go run github.com/gzuidhof/tygo@v0.2.21 generate
+
+# Verify generated TypeScript API types are in sync with Go structs
+gen-types-check: gen-types
+    git diff --exit-code web/src/lib/types

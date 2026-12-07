@@ -42,3 +42,9 @@ func FromReason(t store.Toggle) ReasonMessage {
 		Reason: t.Reason.String,
 	}
 }
+
+// ViewerMessage represents a viewer count payload for WebSocket broadcast.
+type ViewerMessage struct {
+	Type  string `json:"type"`
+	Count int    `json:"count"`
+}

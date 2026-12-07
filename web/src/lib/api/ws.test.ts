@@ -46,10 +46,10 @@ describe('WsClient', () => {
 		const reasonHandler = vi.fn();
 		client.onReasonUpdate(reasonHandler);
 
-		testClient.handleMessage({ type: 'reason_updated', toggle_id: 5, reason: 'Test' });
+		testClient.handleMessage({ type: 'reason_updated', id: 5, reason: 'Test' });
 		expect(reasonHandler).toHaveBeenCalledWith({
 			type: 'reason_updated',
-			toggle_id: 5,
+			id: 5,
 			reason: 'Test'
 		});
 	});

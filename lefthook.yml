@@ -38,6 +38,13 @@ pre-commit:
           - name: lint
             run: just go lint
 
+    - name: types
+      tags:
+        - backend
+        - web
+      glob: "internal/api/{rest,ws}/*.go"
+      run: just go gen-types && git add web/src/lib/types/*.gen.ts
+
     - name: docs
       tags:
         - docs

@@ -141,6 +141,8 @@ Before writing any code, stop at the first rung that holds:
 | `just go test-examples` | Run Go tests only for the code examples |
 | `just go coverage` | Run Go tests with coverage report (excluding generated sqlc files) |
 | `just go dev` | Run Go development server |
+| `just go gen-types` | Generate TypeScript API types from Go structs (see tygo.yaml) |
+| `just go gen-types-check` | Verify generated TypeScript API types are in sync with Go structs |
 
 ### Frontend (`just web <cmd>`)
 
@@ -156,6 +158,7 @@ Before writing any code, stop at the first rung that holds:
 | `just web test-unit` | Run Web unit tests |
 | `just web test-unit-coverage` | Run Web unit tests with coverage report |
 | `just web test-e2e` | Run Web end-to-end tests |
+| `just web test-fullstack` | Run end-to-end tests against the real backend binary (needs Go) |
 | `just web playwright-install` | Install Playwright browsers and dependencies |
 | `just web build` | Build Svelte static assets |
 | `just web audit` | Audit frontend dependencies |

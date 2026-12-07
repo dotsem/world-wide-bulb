@@ -1,3 +1,5 @@
+import type { ReasonMessage, StateMessage, ViewerMessage } from '#lib/types/ws.gen.ts';
+
 function getWsUrl(): string {
 	if (import.meta.env.VITE_WS_BASE) {
 		return `${import.meta.env.VITE_WS_BASE}/ws`;
@@ -7,26 +9,6 @@ function getWsUrl(): string {
 	}
 	const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
 	return `${protocol}//${window.location.host}/ws`;
-}
-
-export interface StateChangedEvent {
-	id?: number;
-	state: boolean;
-	reason?: string;
-	country?: string;
-	created_at?: string;
-}
-
-export interface ReasonUpdatedEvent {
-	type: 'reason_updated';
-	id?: string;
-	toggle_id?: number;
-	reason: string;
-}
-
-export interface ViewerCountEvent {
-	type: 'viewer_count';
-	count: number;
 }
 
 export class WsClient {
@@ -91,15 +73,15 @@ export class WsClient {
 		);
 	}
 
-	onStateChange(handler: (msg: StateChangedEvent) => void): () => void {
+	onStateChange(handler: (msg: StateMessage) => void): () => void {
 		return this.on('state_changed', handler);
 	}
 
-	onReasonUpdate(handler: (msg: ReasonUpdatedEvent) => void): () => void {
+	onReasonUpdate(handler: (msg: ReasonMessage) => void): () => void {
 		return this.on('reason_updated', handler);
 	}
 
-	onViewerCount(handler: (msg: ViewerCountEvent) => void): () => void {
+	onViewerCount(handler: (msg: ViewerMessage) => void): () => void {
 		return this.on('viewer_count', handler);
 	}
 }

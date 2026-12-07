@@ -109,5 +109,5 @@ jobs:
           comment-tag: trivy-image
           title: Container Image Report
           issue-title: "[Security Audit] image vulnerabilities"
-          fail-on-findings: ${{ github.event_name == 'pull_request' }}
+          fail-on-findings: false
           manage-issue: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}

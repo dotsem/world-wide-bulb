@@ -21,7 +21,7 @@ permissions:
 jobs:
   trivy:
     permissions: { contents: read, pull-requests: write, issues: write }
-    uses: dotactions/security/.github/workflows/trivy-audit.yml@02c4f51cc52359c5eedce9e310760ec150748f12 # v0.3.0
+    uses: dotactions/security/.github/workflows/trivy-audit.yml@2e38cca25699f48d616fd4b6105bb5c658ca8651 # v0.3.1
     with:
       severity: "CRITICAL,HIGH"
       fail-on-findings: ${{ github.event_name == 'pull_request' }}
@@ -47,7 +47,7 @@ jobs:
           jq '(.runs[].results) |= map(select(.level != "note"))' govulncheck.sarif > filtered.sarif
           mv filtered.sarif govulncheck.sarif
 
-      - uses: dotactions/sarif-reporter@5796dde6b1e4f1a36ef3bdfde3002a8623715d29 # v0.2.0
+      - uses: dotactions/sarif-reporter@4db1f00ce787ffa672142d3e00d3ab537f370bdc # v0.3.0
         if: always() && hashFiles('govulncheck.sarif') != ''
         with:
           sarif-file: govulncheck.sarif
@@ -102,7 +102,7 @@ jobs:
           severity: "CRITICAL,HIGH"
           limit-severities-for-sarif: true
 
-      - uses: dotactions/sarif-reporter@5796dde6b1e4f1a36ef3bdfde3002a8623715d29 # v0.2.0
+      - uses: dotactions/sarif-reporter@4db1f00ce787ffa672142d3e00d3ab537f370bdc # v0.3.0
         if: always() && hashFiles('trivy-image.sarif') != ''
         with:
           sarif-file: trivy-image.sarif

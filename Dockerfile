@@ -1,4 +1,4 @@
-FROM alpine:3.24 AS data
+FROM alpine:3.25 AS data
 
 RUN mkdir -p /app/data && chown -R 10001:10001 /app
 

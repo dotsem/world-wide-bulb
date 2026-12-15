@@ -28,11 +28,17 @@ func Migrate(ctx context.Context, db *sql.DB) error {
 			return err
 		}
 		if _, err := db.ExecContext(ctx, string(content)); err != nil {
-			if strings.Contains(err.Error(), "duplicate column name") {
+			if isAlreadyApplied(err) {
 				continue
 			}
 			return err
 		}
 	}
 	return nil
+}
+
+// isAlreadyApplied reports whether err only says an ALTER TABLE ran on an earlier start.
+func isAlreadyApplied(err error) bool {
+	msg := err.Error()
+	return strings.Contains(msg, "duplicate column name") || strings.Contains(msg, `no such column: "ip_hash"`)
 }

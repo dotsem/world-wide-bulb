@@ -13,7 +13,6 @@ type Toggle struct {
 	State     bool           `json:"state"`
 	Reason    sql.NullString `json:"reason"`
 	CreatedAt sql.NullTime   `json:"created_at"`
-	IpHash    string         `json:"ip_hash"`
 	Uuid      string         `json:"uuid"`
 	Country   string         `json:"country"`
 }

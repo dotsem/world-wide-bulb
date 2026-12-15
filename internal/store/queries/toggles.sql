@@ -1,6 +1,6 @@
 -- name: InsertToggle :one
-INSERT INTO toggles (uuid, state, ip_hash, country)
-VALUES (?, ?, ?, ?)
+INSERT INTO toggles (uuid, state, country)
+VALUES (?, ?, ?)
 RETURNING *;
 
 -- name: UpdateToggleReason :execresult

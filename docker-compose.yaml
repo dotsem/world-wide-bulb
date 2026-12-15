@@ -3,6 +3,11 @@ services:
     image: ghcr.io/dotsem/world-wide-bulb:${TAG:-latest}
     container_name: ${CONTAINER_NAME:-world-wide-bulb}
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       # nosemgrep: trailofbits.yaml.docker-compose.port-all-interfaces.port-all-interfaces
       - "${BACKEND_PORT:-8080}:8080"

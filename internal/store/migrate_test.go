@@ -124,3 +124,26 @@ func TestMigrate(t *testing.T) {
 		assert.Error(t, err)
 	})
 }
+
+func TestMigrateDropsIPHash(t *testing.T) {
+	db, err := sql.Open("sqlite", ":memory:")
+	require.NoError(t, err)
+	defer func() { _ = db.Close() }()
+
+	ctx := context.Background()
+	require.NoError(t, store.Migrate(ctx, db))
+	require.NoError(t, store.Migrate(ctx, db))
+
+	rows, err := db.QueryContext(ctx, "SELECT name FROM pragma_table_info('toggles')")
+	require.NoError(t, err)
+	defer func() { _ = rows.Close() }()
+
+	var columns []string
+	for rows.Next() {
+		var name string
+		require.NoError(t, rows.Scan(&name))
+		columns = append(columns, name)
+	}
+	assert.NotContains(t, columns, "ip_hash")
+	assert.Contains(t, columns, "country")
+}

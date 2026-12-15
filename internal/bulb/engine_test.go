@@ -52,7 +52,6 @@ func (m *mockStore) InsertToggle(_ context.Context, arg store.InsertToggleParams
 	}
 	return store.Toggle{
 		State:   arg.State,
-		IpHash:  arg.IpHash,
 		Uuid:    arg.Uuid,
 		Country: arg.Country,
 	}, nil
@@ -95,7 +94,6 @@ func TestToggle(t *testing.T) {
 		assert.NoError(t, err)
 		assert.True(t, toggle.State)
 		assert.True(t, e.GetState())
-		assert.Equal(t, testIP, toggle.IpHash)
 		assert.Equal(t, "BE", toggle.Country)
 		assert.NotZero(t, remainingTime)
 	})

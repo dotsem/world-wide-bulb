@@ -79,9 +79,8 @@ func TestGetHistory(t *testing.T) {
 
 		for i := range 3 {
 			_, err := env.queries.InsertToggle(ctx, store.InsertToggleParams{
-				Uuid:   fmt.Sprintf("uuid-%d", i),
-				State:  i%2 == 0,
-				IpHash: "hash",
+				Uuid:  fmt.Sprintf("uuid-%d", i),
+				State: i%2 == 0,
 			})
 			require.NoError(t, err)
 		}
@@ -122,9 +121,8 @@ func TestGetHistory(t *testing.T) {
 
 		for i := range 3 {
 			_, err := env.queries.InsertToggle(ctx, store.InsertToggleParams{
-				Uuid:   fmt.Sprintf("uuid-%d", i),
-				State:  true,
-				IpHash: "hash",
+				Uuid:  fmt.Sprintf("uuid-%d", i),
+				State: true,
 			})
 			require.NoError(t, err)
 		}

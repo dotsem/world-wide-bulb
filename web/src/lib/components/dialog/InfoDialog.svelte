@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Bug, Code, Lightbulb } from '@lucide/svelte';
+	import { Bug, Code, Lightbulb, Shield } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
 	import type { LucideIcon } from '@lucide/svelte';
 	import Dialog from '#lib/components/ui/Dialog.svelte';
 
@@ -66,6 +67,18 @@
 				label: 'Report Bugs & Feature Requests',
 				icon: Bug
 			})}
+			<a
+				href={resolve('/privacy')}
+				data-sveltekit-reload
+				onclick={() => {
+					isOpen = false;
+					handleClose();
+				}}
+				class="inline-flex items-center gap-1.5 text-xs font-medium text-app-muted hover:text-app-accent transition-colors duration-200 underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-app-accent/50"
+			>
+				<Shield size={14} />
+				<span>Privacy statement</span>
+			</a>
 		</div>
 
 		<button

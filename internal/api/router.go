@@ -13,7 +13,8 @@ import (
 
 // NewRouter creates and initializes the Gin engine with all API routes and embedded static frontend.
 // Any toggleGuards run before the toggle handler and may abort the request.
-func NewRouter(restH *rest.Handler, wsH *ws.Handler, staticFS fs.FS, isProd bool, allowedHosts []string, toggleGuards ...gin.HandlerFunc) *gin.Engine {
+// A non-empty privacyURL makes /privacy redirect there instead of serving the "none published" page.
+func NewRouter(restH *rest.Handler, wsH *ws.Handler, staticFS fs.FS, isProd bool, allowedHosts []string, privacyURL string, toggleGuards ...gin.HandlerFunc) *gin.Engine {
 	if isProd {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -54,6 +55,10 @@ func NewRouter(restH *rest.Handler, wsH *ws.Handler, staticFS fs.FS, isProd bool
 
 	wsLimiter := middleware.NewIPRateLimiter(30, 5)
 	r.GET("/ws", middleware.RateLimit(wsLimiter), wsH.ServeWS)
+
+	if privacyURL != "" {
+		r.GET("/privacy", func(c *gin.Context) { c.Redirect(http.StatusFound, privacyURL) })
+	}
 
 	if staticFS != nil {
 		r.NoRoute(ServeStatic(staticFS))

@@ -4,6 +4,7 @@ package config
 import (
 	"errors"
 	"log/slog"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -25,6 +26,8 @@ type Config struct {
 	TurnstileSecret  string
 	// ClientIPHeader names the header a reverse proxy puts the visitor's IP in; empty uses the TCP peer address.
 	ClientIPHeader string
+	// PrivacyURL is where /privacy redirects to the operator's privacy statement; empty publishes none.
+	PrivacyURL string
 }
 
 // Load parses environment variables and returns a validated Config.
@@ -59,9 +62,13 @@ func Load() (*Config, error) {
 		TurnstileSecret:  os.Getenv("TURNSTILE_SECRET"),
 
 		ClientIPHeader: os.Getenv("CLIENT_IP_HEADER"),
+		PrivacyURL:     os.Getenv("PRIVACY_URL"),
 	}
 	if (cfg.TurnstileSiteKey == "") != (cfg.TurnstileSecret == "") {
 		return nil, errors.New("TURNSTILE_SITE_KEY and TURNSTILE_SECRET must be set together")
+	}
+	if cfg.PrivacyURL != "" && !isWebURL(cfg.PrivacyURL) {
+		return nil, errors.New("PRIVACY_URL must be an absolute http(s) URL")
 	}
 	if cfg.IsProd && cfg.IPSalt == "" {
 		return nil, errors.New("IP_SALT must be set in production")
@@ -81,4 +88,9 @@ func getEnv(fallback string, keys ...string) string {
 	}
 	slog.Debug("using default value for keys", slog.Any("keys", keys), slog.String("default", fallback))
 	return fallback
+}
+
+func isWebURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }

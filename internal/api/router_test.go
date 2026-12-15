@@ -41,14 +41,15 @@ func TestNewRouter(t *testing.T) {
 	wsH := ws.NewHandler(hub, false, []string{"*"})
 
 	testFS := fstest.MapFS{
-		"index.html": &fstest.MapFile{Data: []byte("<html>SPA</html>")},
-		"404.html":   &fstest.MapFile{Data: []byte("<html>NotFound</html>")},
-		"test.js":    &fstest.MapFile{Data: []byte("console.log('hi');")},
+		"index.html":   &fstest.MapFile{Data: []byte("<html>SPA</html>")},
+		"404.html":     &fstest.MapFile{Data: []byte("<html>NotFound</html>")},
+		"test.js":      &fstest.MapFile{Data: []byte("console.log('hi');")},
+		"privacy.html": &fstest.MapFile{Data: []byte("<html>NoStatement</html>")},
 	}
 
 	isProd := false
 	allowedHosts := []string{"localhost"}
-	router := api.NewRouter(restH, wsH, testFS, isProd, allowedHosts)
+	router := api.NewRouter(restH, wsH, testFS, isProd, allowedHosts, "")
 	assert.NotNil(t, router)
 
 	t.Run("Public API endpoints apply PublicCORS", func(t *testing.T) {
@@ -89,7 +90,7 @@ func TestNewRouter(t *testing.T) {
 	})
 
 	t.Run("Web API endpoint rejects unauthorized origin in production", func(t *testing.T) {
-		prodRouter := api.NewRouter(restH, wsH, testFS, true, []string{"example.com"})
+		prodRouter := api.NewRouter(restH, wsH, testFS, true, []string{"example.com"}, "")
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/toggle", nil)
 		req.Header.Set("Origin", "https://evil.com")
 		rec := httptest.NewRecorder()
@@ -113,15 +114,32 @@ func TestNewRouter(t *testing.T) {
 		assert.Contains(t, rec.Body.String(), "<html>NotFound</html>")
 	})
 
+	t.Run("/privacy redirects to the operator's statement when configured", func(t *testing.T) {
+		privacyRouter := api.NewRouter(restH, wsH, testFS, false, allowedHosts, "https://example.com/privacy")
+		req := httptest.NewRequest(http.MethodGet, "/privacy", nil)
+		rec := httptest.NewRecorder()
+		privacyRouter.ServeHTTP(rec, req)
+		assert.Equal(t, http.StatusFound, rec.Code)
+		assert.Equal(t, "https://example.com/privacy", rec.Header().Get("Location"))
+	})
+
+	t.Run("/privacy falls through to the static page when not configured", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/privacy", nil)
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Contains(t, rec.Body.String(), "<html>NoStatement</html>")
+	})
+
 	t.Run("Production mode sets release mode", func(t *testing.T) {
 		gin.SetMode(gin.TestMode)
-		_ = api.NewRouter(restH, wsH, testFS, true, allowedHosts)
+		_ = api.NewRouter(restH, wsH, testFS, true, allowedHosts, "")
 		assert.Equal(t, gin.ReleaseMode, gin.Mode())
 	})
 
 	t.Run("Non-production mode retains mode", func(t *testing.T) {
 		gin.SetMode(gin.TestMode)
-		_ = api.NewRouter(restH, wsH, testFS, false, allowedHosts)
+		_ = api.NewRouter(restH, wsH, testFS, false, allowedHosts, "")
 		assert.Equal(t, gin.TestMode, gin.Mode())
 	})
 }

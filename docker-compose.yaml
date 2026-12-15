@@ -21,6 +21,7 @@ services:
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET=${TURNSTILE_SECRET:-}
       - CLIENT_IP_HEADER=${CLIENT_IP_HEADER:-}
+      - PRIVACY_URL=${PRIVACY_URL:-}
     volumes:
       - ${DATA_DIR:-wwb-data}:/app/data
 

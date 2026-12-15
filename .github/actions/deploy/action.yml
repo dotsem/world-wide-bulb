@@ -77,6 +77,10 @@ inputs:
     description: "CLIENT_IP_HEADER variable, header the reverse proxy puts the visitor IP in (e.g. CF-Connecting-IP)"
     required: false
     default: ""
+  privacy-url:
+    description: "PRIVACY_URL variable, absolute URL of the instance's privacy statement that /privacy redirects to"
+    required: false
+    default: ""
 
 runs:
   using: "composite"
@@ -155,6 +159,7 @@ runs:
         TURNSTILE_SITE_KEY: ${{ inputs.turnstile-site-key }}
         TURNSTILE_SECRET: ${{ inputs.turnstile-secret }}
         CLIENT_IP_HEADER: ${{ inputs.client-ip-header }}
+        PRIVACY_URL: ${{ inputs.privacy-url }}
       run: |
         cat <<EOF > .env
         APP_ENV=${APP_ENV}
@@ -168,6 +173,7 @@ runs:
         TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
         TURNSTILE_SECRET=${TURNSTILE_SECRET}
         CLIENT_IP_HEADER=${CLIENT_IP_HEADER}
+        PRIVACY_URL=${PRIVACY_URL}
         EOF
 
     - name: Copy deployment files

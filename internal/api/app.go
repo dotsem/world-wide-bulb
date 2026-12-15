@@ -56,7 +56,7 @@ func NewApp(ctx context.Context, cfg *config.Config, db *sql.DB) (*App, error) {
 		toggleGuards = append(toggleGuards, middleware.Human(cfg.TurnstileSiteKey, hasher, cfg.IsProd, middleware.TurnstileVerifier(cfg.TurnstileSecret, middleware.TurnstileVerifyURL)))
 	}
 
-	router := NewRouter(restHandler, wsHandler, staticFS, cfg.IsProd, cfg.AllowedHosts, toggleGuards...)
+	router := NewRouter(restHandler, wsHandler, staticFS, cfg.IsProd, cfg.AllowedHosts, cfg.PrivacyURL, toggleGuards...)
 	router.TrustedPlatform = cfg.ClientIPHeader
 
 	return &App{

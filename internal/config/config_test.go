@@ -80,4 +80,23 @@ func TestLoad(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, int64(0), cfg2.RetentionLimit)
 	})
+
+	t.Run("loads PRIVACY_URL when it is an absolute http(s) url", func(t *testing.T) {
+		os.Clearenv()
+		t.Setenv("PRIVACY_URL", "https://example.com/privacy")
+
+		cfg, err := config.Load()
+		require.NoError(t, err)
+		assert.Equal(t, "https://example.com/privacy", cfg.PrivacyURL)
+	})
+
+	t.Run("rejects a PRIVACY_URL visitors could not follow", func(t *testing.T) {
+		for _, raw := range []string{"example.com/privacy", "/privacy", "javascript:alert(1)", "ftp://example.com/p", "https://"} {
+			os.Clearenv()
+			t.Setenv("PRIVACY_URL", raw)
+
+			_, err := config.Load()
+			assert.ErrorContains(t, err, "PRIVACY_URL", raw)
+		}
+	})
 }

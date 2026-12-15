@@ -54,3 +54,4 @@ jobs:
           turnstile-site-key: ${{ vars.TURNSTILE_SITE_KEY }}
           turnstile-secret: ${{ secrets.TURNSTILE_SECRET }}
           client-ip-header: ${{ vars.CLIENT_IP_HEADER }}
+          privacy-url: ${{ vars.PRIVACY_URL }}

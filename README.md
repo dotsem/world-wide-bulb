@@ -109,6 +109,10 @@ By default anything that can send a `POST /api/v1/toggle` can flip the bulb, inc
 
 Cooldowns and rate limits are per visitor IP. Behind a proxy (Cloudflare, nginx, Caddy) every request arrives from the proxy's address, so all visitors would share one cooldown. Set `CLIENT_IP_HEADER` to the header your proxy writes the real IP into: `CF-Connecting-IP` for Cloudflare (including tunnels), `X-Real-IP` for a typical nginx setup. Only set it when the app is reachable exclusively through that proxy: the header is trusted as-is, so a client that reaches the app directly can fake any IP.
 
+### Privacy statement
+
+Whoever runs an instance is the GDPR controller for it, so each instance publishes its own statement. Write yours (see [PRIVACY.md](PRIVACY.md), the statement of wwb.dotsem.be, for what the app processes), host it anywhere and set `PRIVACY_URL` to it: `/privacy` then redirects there. Leave `PRIVACY_URL` empty and `/privacy` says the instance publishes no statement.
+
 ## Task Runner Reference (`just`)
 
 <!-- JUST_COMMANDS_START -->

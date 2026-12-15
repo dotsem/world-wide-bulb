@@ -106,7 +106,6 @@ func (e *Engine) Toggle(ctx context.Context, ipHash, country string) (store.Togg
 	toggle, err := e.store.InsertToggle(ctx, store.InsertToggleParams{
 		Uuid:    toggleUUID,
 		State:   newState,
-		IpHash:  ipHash,
 		Country: country,
 	})
 	if err != nil {

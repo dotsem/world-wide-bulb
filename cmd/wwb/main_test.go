@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
-	"database/sql"
+	"net"
+	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"time"
 
@@ -12,22 +14,28 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// waitForMigration blocks until the last schema migration is visible, so cancelling the
-// context cannot race the migration on slow disks.
-func waitForMigration(t *testing.T, dbFile string) {
+// freePort picks a port the OS considers free, so the test knows where to poll the server it starts.
+// shortcut: the port is released before run binds it, so another process could grab it in between; pass a listener into run if that ever flakes.
+func freePort(t *testing.T) string {
+	t.Helper()
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer func() { _ = l.Close() }()
+	return strconv.Itoa(l.Addr().(*net.TCPAddr).Port)
+}
+
+// waitForServer blocks until run is serving requests, which means every migration has finished,
+// without opening the database file concurrently with the app.
+func waitForServer(t *testing.T, port string) {
 	t.Helper()
 	assert.Eventually(t, func() bool {
-		if _, err := os.Stat(dbFile); err != nil {
-			return false
-		}
-		db, err := sql.Open("sqlite", dbFile)
+		res, err := http.Get("http://127.0.0.1:" + port + "/api/v1/state")
 		if err != nil {
 			return false
 		}
-		defer func() { _ = db.Close() }()
-		_, err = db.Exec("SELECT country FROM toggles LIMIT 0")
-		return err == nil
-	}, 10*time.Second, 20*time.Millisecond, "migration did not complete")
+		_ = res.Body.Close()
+		return res.StatusCode == http.StatusOK
+	}, 10*time.Second, 20*time.Millisecond, "server did not start")
 }
 
 func TestRun(t *testing.T) {
@@ -58,13 +66,14 @@ func TestRun(t *testing.T) {
 	t.Run("creates nested db directory and runs with retention limit enabled", func(t *testing.T) {
 		tmpDir := t.TempDir()
 		dbFile := filepath.Join(tmpDir, "nested", "sub", "test.db")
+		port := freePort(t)
 		t.Setenv("DB_PATH", dbFile)
-		t.Setenv("BACKEND_PORT", "0")
+		t.Setenv("BACKEND_PORT", port)
 		t.Setenv("RETENTION_LIMIT", "500")
 
 		ctx, cancel := context.WithCancel(context.Background())
 		go func() {
-			waitForMigration(t, dbFile)
+			waitForServer(t, port)
 			cancel()
 		}()
 

@@ -31,9 +31,7 @@ export default defineConfig({
 			APP_ENV: '',
 			CLIENT_IP_HEADER,
 			TURNSTILE_SITE_KEY: '',
-			TURNSTILE_SECRET: '',
-			VITE_API_BASE: '',
-			VITE_WS_BASE: ''
+			TURNSTILE_SECRET: ''
 		}
 	}
 });

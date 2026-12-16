@@ -1,7 +1,7 @@
 import type { ReasonMessage, StateMessage, ViewerMessage } from '#lib/types/ws.gen.ts';
 
 function getWsUrl(): string {
-	if (import.meta.env.VITE_WS_BASE) {
+	if (import.meta.env.DEV && import.meta.env.VITE_WS_BASE) {
 		return `${import.meta.env.VITE_WS_BASE}/ws`;
 	}
 	if (typeof window === 'undefined') {

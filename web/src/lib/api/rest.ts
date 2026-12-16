@@ -1,7 +1,8 @@
 import { solveTurnstile } from './turnstile';
 import type { HistoryResponse, StateResponse, ToggleResponse } from '#lib/types/rest.gen.ts';
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? '';
+// a production build is served by the backend itself, so the dev URL in .env must not reach it
+const API_BASE = import.meta.env.DEV ? (import.meta.env.VITE_API_BASE ?? '') : '';
 
 class RestApi {
 	private verifying?: Promise<void>;

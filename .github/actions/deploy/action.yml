@@ -103,6 +103,9 @@ runs:
         VITE_SITE_URL: ${{ inputs.site-url }}
         VITE_NOINDEX: ${{ inputs.noindex }}
       run: |
+        VITE_VERSION=$(git describe --tags --exact-match 2>/dev/null || true)
+        VITE_COMMIT=$(git rev-parse --short HEAD)
+        export VITE_VERSION VITE_COMMIT
         just build-prod
         cp bin/wwb bin/wwb-bin
 

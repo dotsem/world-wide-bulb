@@ -5,6 +5,7 @@
 	import bulb_off from '#lib/assets/bulb_off.svg';
 	import NavToolBar from '#lib/components/NavToolBar.svelte';
 	import ClientOnly from '#lib/components/ClientOnly.svelte';
+	import VersionTag from '#lib/components/VersionTag.svelte';
 	import { bulbState, Toast } from '#lib';
 
 	let { children } = $props();
@@ -30,6 +31,7 @@
 	class="min-h-screen bg-app-bg text-app-text flex flex-col font-sans selection:bg-app-accent/30 selection:text-app-accent relative"
 >
 	<NavToolBar />
+	<VersionTag detailed={isDocsPage} />
 
 	<main class="flex-1 flex flex-col">
 		{@render children()}

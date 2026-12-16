@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"syscall"
 	"time"
 	"world-wide-bulb/internal/api"
@@ -29,11 +30,25 @@ func runRoot() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	versionInfo()
+
 	if err := run(ctx); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		slog.Error("server error", slog.Any("error", err))
 		return err
 	}
 	return nil
+}
+
+func versionInfo() {
+	if bi, ok := debug.ReadBuildInfo(); ok {
+		attrs := []any{slog.String("version", bi.Main.Version)}
+		for _, s := range bi.Settings {
+			if s.Key == "vcs.revision" {
+				attrs = append(attrs, slog.String("commit", s.Value))
+			}
+		}
+		slog.Info("starting wwb", attrs...)
+	}
 }
 
 func run(ctx context.Context) error {

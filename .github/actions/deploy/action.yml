@@ -78,7 +78,7 @@ inputs:
     required: false
     default: ""
   privacy-url:
-    description: "PRIVACY_URL variable, absolute URL of the instance's privacy statement that /privacy redirects to"
+    description: "PRIVACY_URL variable, absolute URL of the instance's privacy statement that /privacy redirects to; on a tagged build /blob/main/ is pinned to the tag"
     required: false
     default: ""
 
@@ -98,6 +98,7 @@ runs:
       uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
 
     - name: Build Single Binary with Embedded Svelte
+      id: build
       shell: bash
       env:
         VITE_SITE_URL: ${{ inputs.site-url }}
@@ -106,6 +107,7 @@ runs:
         VITE_VERSION=$(git describe --tags --exact-match 2>/dev/null || true)
         VITE_COMMIT=$(git rev-parse --short HEAD)
         export VITE_VERSION VITE_COMMIT
+        echo "version=$VITE_VERSION" >> "$GITHUB_OUTPUT"
         just build-prod
         cp bin/wwb bin/wwb-bin
 
@@ -163,7 +165,11 @@ runs:
         TURNSTILE_SECRET: ${{ inputs.turnstile-secret }}
         CLIENT_IP_HEADER: ${{ inputs.client-ip-header }}
         PRIVACY_URL: ${{ inputs.privacy-url }}
+        VERSION: ${{ steps.build.outputs.version }}
       run: |
+        if [ -n "$VERSION" ]; then
+          PRIVACY_URL=${PRIVACY_URL/'/blob/main/'/"/blob/$VERSION/"}
+        fi
         cat <<EOF > .env
         APP_ENV=${APP_ENV}
         BACKEND_PORT=${BACKEND_PORT}

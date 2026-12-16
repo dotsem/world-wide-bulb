@@ -206,6 +206,7 @@ runs:
           bash -c '
           mkdir -p ${{ inputs.deploy-path }}
           cd ${{ inputs.deploy-path }}
+          chmod 600 .env
           docker compose pull
           docker compose up -d
           sleep 3

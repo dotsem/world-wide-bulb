@@ -48,7 +48,7 @@ jobs:
           jq '(.runs[].results) |= map(select(.level != "note"))' govulncheck.sarif > filtered.sarif
           mv filtered.sarif govulncheck.sarif
 
-      - uses: dotactions/sarif-reporter@4db1f00ce787ffa672142d3e00d3ab537f370bdc # v0.3.0
+      - uses: dotactions/sarif-reporter@94ce5cbcd7afcaa808a38cd30cfe2236600831c9 # v0.3.1
         if: always() && hashFiles('govulncheck.sarif') != ''
         with:
           sarif-file: govulncheck.sarif
@@ -72,7 +72,7 @@ jobs:
           node-version: "22.x"
           working-directory: web
 
-      - uses: dotactions/go/setup@1a6ae9ba565a8bd6282357d036122ca023631198 # v0.1.1
+      - uses: dotactions/go/setup@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
 
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
 
@@ -103,7 +103,7 @@ jobs:
           severity: "CRITICAL,HIGH"
           limit-severities-for-sarif: true
 
-      - uses: dotactions/sarif-reporter@4db1f00ce787ffa672142d3e00d3ab537f370bdc # v0.3.0
+      - uses: dotactions/sarif-reporter@94ce5cbcd7afcaa808a38cd30cfe2236600831c9 # v0.3.1
         if: always() && hashFiles('trivy-image.sarif') != ''
         with:
           sarif-file: trivy-image.sarif

@@ -14,6 +14,7 @@ Everything compiles into a **single standalone binary**. This makes it easy to h
 > This project is made for fun and doesn't really have a real world use, unless... 
 
 [![Backend CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/backend-ci.yml)
+[![Go coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dotsem/world-wide-bulb/badges/coverage.json&label=go%20coverage)](https://github.com/dotsem/world-wide-bulb/actions/workflows/backend-ci.yml)
 [![Frontend CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/frontend-ci.yml)
 [![Build Single Binary CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/build-bin-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/build-bin-ci.yml)
 [![Documentation CI](https://github.com/dotsem/world-wide-bulb/actions/workflows/docs-ci.yml/badge.svg)](https://github.com/dotsem/world-wide-bulb/actions/workflows/docs-ci.yml)

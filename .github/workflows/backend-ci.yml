@@ -25,7 +25,7 @@ on:
 
 jobs:
   go:
-    uses: dotactions/go/.github/workflows/ci.yml@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
+    uses: dotactions/go/.github/workflows/ci.yml@27665955027dd73aae7ae6a4f5f690af4f0edff0 # v0.2.4
     with:
       coverage-report: true
     permissions: 
@@ -41,10 +41,27 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Backend Environment
-        uses: dotactions/go/setup@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
+        uses: dotactions/go/setup@27665955027dd73aae7ae6a4f5f690af4f0edff0 # v0.2.4
 
       - name: Setup Just runner
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
 
       - name: Verify generated types
         run: just go gen-types-check
+
+  coverage-badge:
+    name: Generate coverage badge
+    needs: go
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: go-coverage
+      - uses: deadnews/coverage-badge-action@bc4aaf332f25c52d1e8dd21ef9ed0b2337ad39af # v1.0.0
+        with:
+          file: coverage.out
+          type: go

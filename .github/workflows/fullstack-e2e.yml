@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Backend Environment
-        uses: dotactions/go/setup@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
+        uses: dotactions/go/setup@27665955027dd73aae7ae6a4f5f690af4f0edff0 # v0.2.4
 
       - name: Setup Frontend Environment
         uses: dotactions/node/setup@63640637f7b0ce70ed1940cfb23c96101d293f9f # v0.1.2

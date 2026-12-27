@@ -35,7 +35,7 @@ jobs:
           working-directory: web
 
       - name: Setup Backend Environment
-        uses: dotactions/go/setup@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
+        uses: dotactions/go/setup@27665955027dd73aae7ae6a4f5f690af4f0edff0 # v0.2.4
 
       - name: Setup Just runner
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0

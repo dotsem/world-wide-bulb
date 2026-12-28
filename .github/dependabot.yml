@@ -17,8 +17,9 @@ updates:
     commit-message:
       prefix: "ci(actions)"
     groups:
-      actions-minor-patch:
-        update-types: ["minor", "patch"]
+      actions:
+        patterns:
+          - "*"
 
   # Frontend (pnpm)
   - package-ecosystem: "npm"
@@ -48,21 +49,20 @@ updates:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
     groups:
-      svelte:
+      # majors are left out so each gets its own PR and can't block the batch
+      minor-and-patch:
         patterns:
-          - "@sveltejs/*"
-          - "svelte*"
-          - "prettier-plugin-svelte"
-          - "eslint-plugin-svelte"
-          - "@lucide/svelte"
-      tooling:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      # vitest packages must share a version, so their majors move together
+      vitest-major:
         patterns:
-          - "*eslint*"
-          - "prettier*"
-          - "typescript*"
-          - "@playwright/*"
-          - "vite*"
-          - "*tailwind*"
+          - "vitest"
+          - "@vitest/*"
+        update-types:
+          - "major"
 
   # Backend (Go modules)
   - package-ecosystem: "gomod"

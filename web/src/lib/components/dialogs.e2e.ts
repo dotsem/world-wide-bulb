@@ -25,6 +25,31 @@ test.describe('Dialog Components (InfoDialog, HookDialog, Dialog UI)', () => {
 		expect(seenIntro).toBe('true');
 	});
 
+	test('renders the bulb and a closable InfoDialog when site data is blocked', async ({ page }) => {
+		const pageErrors: string[] = [];
+		page.on('pageerror', (err) => pageErrors.push(err.message));
+		await page.addInitScript(() => {
+			Object.defineProperty(window, 'localStorage', {
+				get() {
+					throw new DOMException('Access is denied for this document.', 'SecurityError');
+				}
+			});
+		});
+		await page.goto('/');
+
+		// why: the header only mounts client-side, so this waits out hydration
+		const infoBtn = page.locator('button[aria-label="About World Wide Bulb"]');
+		await expect(infoBtn).toBeVisible();
+		await expect(page.locator('h1')).toHaveText('World Wide Bulb');
+
+		const dialog = page.locator('div[role="dialog"]');
+		await expect(dialog).toHaveCount(0);
+		await infoBtn.click();
+		await dialog.locator('button', { hasText: 'Cool!' }).click();
+		await expect(dialog).toHaveCount(0);
+		expect(pageErrors).toEqual([]);
+	});
+
 	test('closes modal upon pressing Escape key', async ({ page }) => {
 		await page.addInitScript(() => {
 			localStorage.setItem('wwb_seen_intro', 'true');

@@ -7,17 +7,18 @@
 	let { isOpen = $bindable(false) }: { isOpen?: boolean } = $props();
 
 	$effect(() => {
-		if (typeof localStorage !== 'undefined') {
-			const hasSeenIntro = localStorage.getItem('wwb_seen_intro');
-			if (!hasSeenIntro) {
-				isOpen = true;
-			}
+		try {
+			if (!localStorage.getItem('wwb_seen_intro')) isOpen = true;
+		} catch {
+			// why: localStorage throws when site data is blocked; an intro that can't be remembered would reopen on every visit
 		}
 	});
 
 	function handleClose() {
-		if (typeof localStorage !== 'undefined') {
+		try {
 			localStorage.setItem('wwb_seen_intro', 'true');
+		} catch {
+			// why: closing must work without storage
 		}
 	}
 </script>

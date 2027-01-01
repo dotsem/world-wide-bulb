@@ -9,6 +9,7 @@ export const CLIENT_IP_HEADER = 'X-Test-Client-Ip';
 
 export default defineConfig({
 	testMatch: '**/*.fullstack.ts',
+	reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
 	// shortcut: one shared server and bulb for all tests, split into per-file servers once the suite outgrows ~10 tests
 	workers: 1,
 	fullyParallel: false,

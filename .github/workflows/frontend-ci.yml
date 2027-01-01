@@ -7,10 +7,6 @@ concurrency:
   group: frontend-ci-${{ github.ref }}
   cancel-in-progress: true
 
-defaults:
-  run:
-    working-directory: .
-
 on:
   push:
     branches: ["main"]
@@ -26,135 +22,17 @@ on:
       - "!**.md"
 
 jobs:
-  lint:
-    name: Lint & Type Check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Frontend Environment
-        uses: dotactions/node/setup@63640637f7b0ce70ed1940cfb23c96101d293f9f # v0.1.2
-        with:
-          node-version: "22.x"
-          working-directory: web
-
-      - name: Setup Just runner
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-
-      - name: Run ESLint
-        run: just web lint
-
-      - name: Run Prettier check
-        run: just web fmt-check
-
-      - name: Run Svelte type check
-        run: just web check
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Frontend Environment
-        uses: dotactions/node/setup@63640637f7b0ce70ed1940cfb23c96101d293f9f # v0.1.2
-        with:
-          node-version: "22.x"
-          working-directory: web
-
-      - name: Setup Just runner
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-
-      - name: Build frontend
-        run: just web build
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: frontend-build
-          path: web/build/
-          retention-days: 7
-
-  unit-tests:
-    name: Vitest unit tests
-    runs-on: ubuntu-latest
+  node:
+    name: Node
+    uses: dotactions/node/.github/workflows/ci.yml@3d0b68bf384f1f49884ea691ae7a203b570618a2 # v0.2.0
     permissions:
       contents: read
       actions: read
       pull-requests: write
       statuses: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Frontend Environment
-        uses: dotactions/node/setup@63640637f7b0ce70ed1940cfb23c96101d293f9f # v0.1.2
-        with:
-          node-version: "22.x"
-          working-directory: web
-
-      - name: Setup Just runner
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-
-      - name: Run vitest unit tests
-        run: just web test-unit-coverage
-
-      - name: Upload coverage report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage-frontend
-          path: web/coverage/lcov.info
-
-      - name: Report coverage
-        id: coverage
-        uses: getsentry/coverage-action@d46dec1f0e6900bbcfac9eef730a6e4dd8f48013 # 0.6.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          files: web/coverage/lcov.info
-          disable-search: "true"
-          coverage-format: lcov
-          flags: frontend
-          comment-key: frontend
-          status-key: frontend
-          title: Frontend coverage
-          post-pr-comment: "true"
-          enable-tests: "false"
-          informational-project: "true"
-          informational-patch: "true"
-
-      - name: Summary
-        if: failure()
-        run: |
-          echo "Frontend unit tests failed. Review the logs above to see errors."
-
-  e2e-tests:
-    name: Playwright e2e tests
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Frontend Environment
-        uses: dotactions/node/setup@63640637f7b0ce70ed1940cfb23c96101d293f9f # v0.1.2
-        with:
-          node-version: "22.x"
-          working-directory: web
-
-      - name: Setup Just runner
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-
-      - name: Install Playwright browsers
-        run: just web playwright-install
-
-      - name: E2E Tests (Playwright)
-        run: just web test-e2e
-
-      - name: Upload Playwright report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-report
-          path: web/playwright-report/
+    with:
+      working-directory: web
+      node-version: "22.x"
+      # why: the E2E job already makes the production build and fails when it breaks
+      build-script: ""
+      e2e-script: test:e2e

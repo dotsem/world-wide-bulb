@@ -39,7 +39,7 @@ jobs:
         uses: dotactions/go/setup@27665955027dd73aae7ae6a4f5f690af4f0edff0 # v0.2.4
 
       - name: Setup Frontend Environment
-        uses: dotactions/node/setup@63640637f7b0ce70ed1940cfb23c96101d293f9f # v0.1.2
+        uses: dotactions/node/setup@3d0b68bf384f1f49884ea691ae7a203b570618a2 # v0.2.0
         with:
           node-version: "22.x"
           working-directory: web
@@ -47,10 +47,15 @@ jobs:
       - name: Setup Just runner
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
 
-      - name: Install Playwright browsers
-        run: just web playwright-install $BROWSERS
+      - name: Start Playwright browsers
+        id: playwright
+        uses: dotactions/node/playwright@3d0b68bf384f1f49884ea691ae7a203b570618a2 # v0.2.0
+        with:
+          working-directory: web
 
       - name: E2E Tests (Playwright, real backend)
+        env:
+          PW_TEST_CONNECT_WS_ENDPOINT: ${{ steps.playwright.outputs.ws-endpoint }}
         run: just web test-fullstack $(printf -- '--project=%s ' $BROWSERS)
 
       - name: Upload Playwright report

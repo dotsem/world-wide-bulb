@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
     semgrep:
-        uses: dotactions/security/.github/workflows/semgrep.yml@2e38cca25699f48d616fd4b6105bb5c658ca8651 # v0.3.1
+        uses: dotactions/security/.github/workflows/semgrep.yml@1b234222a036c8b042ecb740085145b07475dc37 # v0.4.0
         permissions:
             contents: read
             pull-requests: write
